@@ -99,6 +99,8 @@ function show(name) {
   window.renderCrown && renderCrown();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   document.body.classList.toggle('ingame', name === 'game' || name === 'cubes' || name === 'play');
+  // «نور الطريق» يحتفظ بأجوائه البنفسجية الداكنة لإبراز المسار الذهبي
+  document.body.classList.toggle('night', S.current === 'light' && (name === 'play' || name === 'quiz'));
   $('#s-' + name).classList.add('on');
   if (name === 'final') $('#s-cert').classList.add('on');
   window.scrollTo({ top: 0, behavior: 'smooth' });

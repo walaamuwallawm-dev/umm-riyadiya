@@ -1,0 +1,130 @@
+/* =========================================================
+   الهوية المشرقة — «أمٌّ ريادية»
+   خلفيات لافندر فاتح وعاجي وأبيض لؤلؤي، أبواب وعناوين بالبنفسجي الملكي،
+   وذهبي للتاج والإطارات والمكافآت. تعدّل الألوان والإضاءة فقط.
+   تحدي «نور الطريق» يبقى بأجوائه البنفسجية الداكنة (body.night).
+   ========================================================= */
+:root{
+  --pearl:#fdfbff; --ivory:#fbf6ec; --lav:#efe7fb; --lav2:#e2d4f6; --lav3:#cdb8ee;
+  --royal:#4b2387; --royal2:#6a3dbd; --plum:#33195c; --inkL:#2a1648; --mutL:#6b5a86;
+  --goldL:#c99a3e;
+}
+
+/* ---------- الخلفية العامة والنص ---------- */
+body:not(.night){color:var(--inkL);background:
+  radial-gradient(900px 520px at 88% -8%,#ffffff 0%,#ffffff00 70%),
+  radial-gradient(1000px 600px at 0% 100%,#f3e7c9aa,#f3e7c900 70%),
+  radial-gradient(1200px 700px at 50% 40%,#f1e8fc,#f1e8fc00 75%),
+  linear-gradient(170deg,#fbf8ff 0%,#f2eafb 45%,#f8f1e6 100%);background-attachment:fixed}
+html:has(body:not(.night)){background:#f6f0fb}
+body:not(.night) .goldtxt{background:linear-gradient(180deg,#7a4fd0,#4b2387 55%,#2f1460);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- الشريط العلوي ---------- */
+body:not(.night) .top{background:linear-gradient(180deg,#fdfbffee,#fdfbff00)}
+body:not(.night) .brand{color:var(--royal)}
+body:not(.night) .chip,body:not(.night) .icobtn{background:#ffffffd9;border-color:#d6b061aa;color:var(--royal);box-shadow:0 6px 16px #4b238718}
+body:not(.night) .crownN{background:#ffffffe6;color:var(--inkL);border-color:#d6b061}
+body:not(.night) .crownN b{color:#9a6f1e}
+body:not(.night) .slot{background:radial-gradient(circle at 40% 35%,#ffffff,#e6dbf6);box-shadow:inset 0 2px 5px #4b238733,0 0 0 2px #b8903f}
+body:not(.night) .crown{filter:drop-shadow(0 8px 14px #4b238733)}
+
+/* ---------- الأزرار ---------- */
+body:not(.night) .btn.ghost{color:var(--royal);border-color:#c9a24f;background:#ffffffb3}
+body:not(.night) .btn.ghost:hover{background:#fff}
+body:not(.night) .btn{box-shadow:0 10px 26px #c99a3e40,inset 0 1px 0 #fff9}
+
+/* ---------- شاشة التسجيل ---------- */
+body:not(.night) .reg .sub{color:#9a6f1e}
+body:not(.night) .welcome{color:var(--inkL)}
+body:not(.night) .form{background:linear-gradient(160deg,#ffffffe6,#f6effdcc);border-color:#d6b061aa;box-shadow:0 30px 70px #4b238722}
+body:not(.night) .form label{color:var(--royal)}
+body:not(.night) .form input,body:not(.night) .form select{border-color:#e2d4f6;background:#fff}
+body:not(.night) .err{color:#b23b5e}
+body:not(.night) .teachlink{color:var(--royal2)}
+
+/* ---------- قاعة الأبواب ---------- */
+body:not(.night) .hubhead p,body:not(.night) .hubfoot{color:var(--mutL)}
+body:not(.night) .hubdone{background:#ffffffd9;border-color:#d6b061aa;color:var(--inkL);box-shadow:0 8px 20px #4b23871a}
+body:not(.night) .hubdone b{color:#9a6f1e}
+body:not(.night) .arch{box-shadow:0 34px 60px #4b238733,0 0 0 1px #fff6 inset}
+body:not(.night) .t-ideas .door{background:radial-gradient(circle at 50% 28%,#9b6cf0,#5a2ea6 58%,#33195c)}
+body:not(.night) .t-secrets .door{background:radial-gradient(circle at 50% 28%,#b27ae6,#6b2f9c 58%,#3a1660)}
+body:not(.night) .t-memory .door{background:radial-gradient(circle at 50% 28%,#8f7bea,#4b3aa6 58%,#2a1f63)}
+body:not(.night) .t-focus .door{background:radial-gradient(circle at 50% 28%,#a98ff0,#5b3cb0 58%,#2e1b66)}
+body:not(.night) .t-light .door{background:radial-gradient(circle at 50% 22%,#ffe08a 0%,#b8862b 20%,#4b2787 52%,#1d0b3a)}
+body:not(.night) .pedestal{background:radial-gradient(#4b238740,transparent 70%)}
+body:not(.night) .gstat{color:var(--royal)}
+body:not(.night) .gpbar{background:#e2d4f6}
+body:not(.night) .gate.done .gstat span{color:#9a6f1e}
+
+/* ---------- العناوين والمعلومات داخل التحديات ---------- */
+body:not(.night) .cmission,body:not(.night) .qcount,body:not(.night) .lbl,body:not(.night) .small{color:var(--mutL)}
+body:not(.night) .qcount{color:var(--royal)}
+body:not(.night) .gstage,body:not(.night) .gtime{background:#ffffffd9;border-color:#d6b061aa;color:var(--royal)}
+body:not(.night) .gprog,body:not(.night) .qprog{background:#e6dbf6;box-shadow:inset 0 1px 2px #4b238722}
+body:not(.night) .chint{color:#8a5f14}
+body:not(.night) .qcard{box-shadow:0 30px 70px #4b238726,0 0 0 1px #d6b06199}
+
+/* ---------- المسرح العام للألعاب (إضاءة طبيعية مشرقة) ---------- */
+body:not(.night) .pstage,body:not(.night) .vbox,body:not(.night) .stage3d{background:
+  radial-gradient(120% 90% at 50% 0%,#ffffff 0%,#f6effd 45%,#e9ddf8 100%);box-shadow:0 28px 60px #4b238726,0 0 0 1.5px #d6b061aa,inset 0 0 60px #ffffffaa}
+body:not(.night) .vbox.build{box-shadow:0 28px 60px #4b238726,0 0 0 2px #d6b061,0 0 34px #d6b06133}
+body:not(.night) .vlabel{background:#ffffffe6;border-color:#d6b061aa;color:var(--royal)}
+body:not(.night) .vhelp{color:var(--mutL)}
+body:not(.night) .cpanel,body:not(.night) .gopts,body:not(.night) .panel{background:linear-gradient(160deg,#ffffffe6,#f6effdd9);border-color:#d6b061aa;box-shadow:0 24px 50px #4b23871f}
+body:not(.night) .cpanel h4,body:not(.night) .gopts h3{color:var(--royal)}
+body:not(.night) .tool{background:#fff;border-color:#e2d4f6;color:var(--royal)}
+body:not(.night) .tool:hover{background:#f6effd}
+body:not(.night) .tool.on{color:var(--plum);border-color:transparent}
+body:not(.night) .chipc{box-shadow:0 8px 18px #4b23871f;border-color:#efe6fb}
+body:not(.night) .cbar,body:not(.night) .gbar{background:linear-gradient(0deg,#f6f0fbf5 60%,#f6f0fb00)}
+body:not(.night) .mtitle{color:var(--royal)}
+
+/* شارات الوقت والعدادات داخل الألعاب */
+body:not(.night) .mbar>span{background:#ffffffe6;border-color:#d6b061aa;color:var(--inkL)}
+body:not(.night) .mclock b,body:not(.night) .mpairs b{color:#9a6f1e}
+body:not(.night) .mmsg{color:var(--royal)!important}
+body:not(.night) .mmoves{color:var(--mutL)}
+
+/* البحث عن الكلمات: إطار ملكي بنفسجي وذهبي على خلفية مشرقة */
+body:not(.night) .wsboard{background:linear-gradient(160deg,#4b2387,#33195c);box-shadow:0 0 0 3px #d6b061,0 0 0 7px #fdfbff,0 0 0 8px #d6b061aa,0 26px 50px #4b238740}
+body:not(.night) .wsit{box-shadow:0 5px 12px #4b23871a;border-color:#efe6fb}
+
+/* الذاكرة والتسلسل */
+body:not(.night) .mback{background:linear-gradient(150deg,#7a4fd0,#4b2387);border-color:#d6b061}
+body:not(.night) .sring{background:radial-gradient(circle,#ffffff 0 30%,transparent 31%),radial-gradient(circle,#ffffff80 0 70%,transparent 71%);box-shadow:inset 0 0 0 3px #d6b06199,0 20px 40px #4b23871f}
+body:not(.night) .sgem{background:radial-gradient(circle at 40% 30%,#ffffff,#efe6fb);box-shadow:0 0 0 3px #d6b061,0 10px 20px #4b238726;filter:brightness(.95) saturate(.9)}
+body:not(.night) .sgem.on{filter:brightness(1.25) saturate(1.2)}
+body:not(.night) .score .srd{color:var(--royal)}
+body:not(.night) .score span{color:var(--mutL)}
+body:not(.night) .sstat{color:var(--royal)}
+
+/* ---------- النوافذ والاحتفالات ---------- */
+body:not(.night) .overlay{background:radial-gradient(circle,#fdfbffee,#e9ddf8f2)}
+body:not(.night) .rays{background:repeating-conic-gradient(from 0deg at 50% 42%,#d6b06126 0 6deg,transparent 6deg 18deg)}
+body:not(.night) .medalbox p{color:var(--mutL)}
+body:not(.night) #gemFx{background:radial-gradient(circle,#fdfbffcc,#fdfbff00 70%)}
+body:not(.night) .gfx-in b{color:#8a5f14;text-shadow:0 0 18px #ffe7a6,0 2px 4px #fff}
+body:not(.night) .gfx-in small{color:var(--mutL)}
+body:not(.night) .dlg{box-shadow:0 30px 70px #4b238733,0 0 0 1px #d6b06199}
+
+/* ---------- الإنجاز النهائي ---------- */
+body:not(.night) .fin-head p{color:var(--mutL)}
+body:not(.night) .ring .val b{color:var(--royal)}
+body:not(.night) .ring .val span{color:var(--mutL)}
+body:not(.night) .ring svg circle:first-child{stroke:#e6dbf6}
+body:not(.night) .timebig{color:var(--royal)}
+body:not(.night) .chres h3{color:var(--royal)}
+body:not(.night) .cr .bar{background:#e6dbf6}
+body:not(.night) .cr b{color:#9a6f1e}
+body:not(.night) .fingems .lbl{color:var(--mutL)}
+body:not(.night) .fingems .lbl b{color:#9a6f1e}
+body:not(.night) .fg{background:#ffffffb3}
+body:not(.night) .fg.has{background:#fff;box-shadow:0 0 0 1px #d6b061,0 6px 14px #4b23871a}
+body:not(.night) .fg i{color:var(--inkL)}
+body:not(.night) .cert{box-shadow:0 30px 70px #4b238733}
+
+/* ---------- لوحة المعلمة ---------- */
+body:not(.night) .tpanel p,body:not(.night) .tsrc{color:var(--mutL)!important}
+body:not(.night) .tpanel .pin input{border-color:#e2d4f6}
+body:not(.night) .emblem ellipse[cy="470"]{fill:#4b2387;opacity:.14}

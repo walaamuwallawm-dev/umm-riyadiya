@@ -60,7 +60,7 @@
     cubeGeo = roundedCube();
     mats.slab = new T.MeshStandardMaterial({ color: lin('#f3ebdc'), roughness: .7 });
     mats.trim = new T.MeshStandardMaterial({ color: lin('#c9a24f'), metalness: .8, roughness: .3 });
-    mats.base = new T.MeshStandardMaterial({ color: lin('#3a1d6b'), roughness: .6 });
+    mats.base = new T.MeshStandardMaterial({ color: lin('#5a2ea6'), roughness: .5 });
     mats.cellA = new T.MeshStandardMaterial({ color: lin('#efe5d2'), roughness: .8 });
     mats.cellB = new T.MeshStandardMaterial({ color: lin('#f8f2e7'), roughness: .8 });
     mats.mark = new T.MeshStandardMaterial({ color: lin('#9d63f0'), emissive: lin('#5b25b5'), emissiveIntensity: .5, roughness: .15, metalness: .3, flatShading: true });
@@ -72,11 +72,11 @@
     v.renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
     v.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     v.renderer.shadowMap.enabled = true; v.renderer.shadowMap.type = T.PCFSoftShadowMap;
-    v.renderer.outputEncoding = T.sRGBEncoding; v.renderer.toneMapping = T.ACESFilmicToneMapping; v.renderer.toneMappingExposure = 1.05;
+    v.renderer.outputEncoding = T.sRGBEncoding; v.renderer.toneMapping = T.ACESFilmicToneMapping; v.renderer.toneMappingExposure = 1.2;
     v.scene = new T.Scene();
     v.camera = new T.PerspectiveCamera(32, 1, .1, 100);
-    v.scene.add(new T.HemisphereLight(lin('#f3ecff'), lin('#5a4a3a'), .62));
-    const sun = new T.DirectionalLight(lin('#fff1da'), 1.55); sun.position.set(-4, 9, 5); sun.castShadow = true;
+    v.scene.add(new T.HemisphereLight(lin('#fbf7ff'), lin('#d9c9b0'), .9));
+    const sun = new T.DirectionalLight(lin('#fff6e6'), 1.65); sun.position.set(-4, 9, 5); sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 25 }); sun.shadow.bias = -.0005;
     v.scene.add(sun);
     const fill = new T.DirectionalLight(lin('#c9a8ff'), .45); fill.position.set(5, 3, -4); v.scene.add(fill);
