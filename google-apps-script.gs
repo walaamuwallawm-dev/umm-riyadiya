@@ -1,0 +1,77 @@
+/* =========================================================
+   ربط نتائج «أمٌّ ريادية» مع Google Sheets
+   ---------------------------------------------------------
+   الخطوات:
+   1) أنشئي ملف Google Sheets جديدًا (إن كان لديكِ ملف من النسخة السابقة، أنشئي ملفًا جديدًا لأن الأعمدة تغيّرت).
+   2) من القائمة: الإضافات ← Apps Script، والصقي هذا الكود كاملًا.
+   3) غيّري PIN أدناه ليطابق TEACHER_PIN في config.js.
+   4) نشر ← نشر جديد ← النوع: تطبيق ويب
+        - التنفيذ باسم: أنا
+        - من يمكنه الوصول: أي شخص
+   5) انسخي رابط تطبيق الويب (ينتهي بـ /exec) وضعيه في
+      RESULTS_ENDPOINT داخل config.js.
+   ستظهر ورقتان: «النتائج» (كل مشاركة) و«الترتيب» (الفائزات
+   حسب العلامة الأعلى ثم الوقت الأقل) وتتحدث تلقائيًا.
+   ========================================================= */
+
+const PIN = '2026';
+const RESULTS = 'النتائج';
+const RANKING = 'الترتيب';
+const HEAD = ['المعرّف', 'وقت الاستلام', 'اسم الأم', 'اسم الطالب/ة', 'الصف', 'الشعبة',
+  'العلامة', 'من', 'نتائج التحديات', 'سجل الألعاب',
+  'الوقت بالثواني', 'الوقت', 'بداية', 'نهاية', 'تفاصيل الإجابات'];
+
+function sheet_(name, head) {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(name);
+  if (!sh) { sh = ss.insertSheet(name); sh.setRightToLeft(true); }
+  if (head && sh.getLastRow() === 0) { sh.appendRow(head); sh.setFrozenRows(1); sh.getRange(1, 1, 1, head.length).setFontWeight('bold'); }
+  return sh;
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const d = JSON.parse(e.postData.contents);
+    const sh = sheet_(RESULTS, HEAD);
+    const ids = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().flat() : [];
+    if (ids.indexOf(d.id) === -1) {
+      // نتائج التحديات وسجل الألعاب نصوص مرنة تناسب أي عدد من التحديات والألعاب
+      const chs = (d.challenges || []).map(c => c.title + ': ' + c.score + '/' + c.total).join(' | ');
+      const games = (d.games || []).map(g => g.title + ' — ' + g.result + ' في ' + g.seconds + ' ث، تحقق ' + g.checks).join(' | ');
+      sh.appendRow([d.id, new Date(), d.motherName, d.studentName, d.grade, d.section,
+        d.score, d.total, chs, games,
+        d.durationSec, d.durationText, d.startedAt, d.finishedAt, JSON.stringify(d.answers || [])]);
+      buildRanking_();
+    }
+    return out_({ ok: true });
+  } finally { lock.releaseLock(); }
+}
+
+function doGet(e) {
+  if ((e.parameter.pin || '') !== PIN) return out_({ error: 'pin' });
+  return out_({ results: rows_() });
+}
+
+function rows_() {
+  const sh = sheet_(RESULTS, HEAD);
+  if (sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, HEAD.length).getValues().map(r => ({
+    id: r[0], motherName: r[2], studentName: r[3], grade: r[4], section: r[5],
+    score: Number(r[6]), total: Number(r[7]), durationSec: Number(r[10]), durationText: r[11]
+  })).sort((a, b) => (b.score - a.score) || (a.durationSec - b.durationSec));
+}
+
+function buildRanking_() {
+  const sh = sheet_(RANKING);
+  sh.clear();
+  const head = ['الترتيب', 'اسم الأم', 'اسم الطالب/ة', 'الصف', 'الشعبة', 'العلامة', 'الوقت'];
+  const data = rows_().map((r, i) => [i + 1, r.motherName, r.studentName, r.grade, r.section, r.score + ' / ' + r.total, r.durationText]);
+  sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+  if (data.length) sh.getRange(2, 1, data.length, head.length).setValues(data);
+  sh.setFrozenRows(1);
+}
+
+function out_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}

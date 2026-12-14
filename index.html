@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أمٌّ ريادية – بفكري أصنع أثري</title>
+<meta name="claude:search" content="تطبيق مسابقة تفاعلي عربي لأمهات طلبة المدرسة بأربع بوابات: هندسة الأفكار، وأسرار الريادة، وذاكرة من ذهب، ونور الطريق. ألعاب ثلاثية الأبعاد لبناء المكعبات، وبحث عن كلمات الكفايات الريادية، وبطاقات ذاكرة وتسلسل جواهر، ومتاهة نور تمشي فيها الأم بفانوسها، تليها أسئلة عن الريادة في التربية، ثم شهادة تميّز قابلة للطباعة. تصميم فخم بالبنفسجي الملكي والذهبي.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--p9:#140726;--p8:#22103d;--p7:#33195c;--p6:#4b2787;--p5:#6a3dbd;--p3:#b9a0ea;--g:#d6b061;--g2:#f6e3a8;--g3:#9a742e;--w:#fff;--ink:#2a1648;--mut:#6c5b88;--card:#fffdf8;--line:#ece3f6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:#140726}
+body{margin:0;min-height:100vh;color:var(--w);font:16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;background:radial-gradient(1100px 620px at 85% -10%,#6a35b455,transparent 70%),radial-gradient(900px 520px at -10% 105%,#d6b06126,transparent 70%),linear-gradient(165deg,var(--p8),var(--p9) 70%);background-attachment:fixed}
+h1,h2,h3,.serif{font-family:Amiri,"Times New Roman",serif;font-weight:700;line-height:1.2;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--g2);outline-offset:3px}
+.screen{display:none;padding:96px 18px 56px;max-width:1180px;margin:0 auto}
+.screen.on{display:block;animation:rise .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.goldtxt{background:linear-gradient(180deg,var(--g2),var(--g) 55%,var(--g3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 28px;border:0;border-radius:999px;font-weight:700;color:var(--p9);background:linear-gradient(180deg,var(--g2),var(--g) 60%,var(--g3));box-shadow:0 10px 30px #d6b06140,inset 0 1px 0 #fff8;transition:transform .2s,box-shadow .2s,opacity .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 36px #d6b06160,inset 0 1px 0 #fff8}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.ghost{text-decoration:none;background:transparent;color:var(--g2);border:1.5px solid #d6b06199;box-shadow:none}
+.btn.ghost:hover{background:#d6b0611a}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= الشريط العلوي ================= -->
+<style>
+.top{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;gap:12px;padding:12px 18px;background:linear-gradient(180deg,#140726ee,#14072600);backdrop-filter:blur(6px)}
+.brand{display:flex;align-items:center;gap:10px;font-family:Amiri,serif;font-weight:700;font-size:20px;color:var(--g2);margin-inline-end:auto}
+.brand svg{width:34px;height:34px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:#ffffff12;border:1px solid #d6b06155;color:var(--g2);font-weight:600;font-variant-numeric:tabular-nums;direction:ltr}
+.chip[hidden]{display:none}
+.crown{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:min(440px,46vw);height:60px;display:flex;align-items:flex-end;justify-content:center;padding:0 10px 8px;filter:drop-shadow(0 8px 14px #0008)}
+.crown[hidden]{display:none}
+.crownbg{position:absolute;inset:0;width:100%;height:100%}
+.slots{position:relative;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;width:88%;align-items:end}
+.slot{position:relative;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3d1a7c,#160829);box-shadow:inset 0 2px 5px #000a,0 0 0 2px #8a6622}
+.slot.has{background:radial-gradient(circle,#fff4cc,#d6b061 70%);box-shadow:0 0 12px #ffd978,0 0 0 2px #fff4cc}
+.slot .gart{position:absolute;inset:-8%}
+.slot.pop{animation:pop .6s}
+.crownN{position:absolute;inset-inline-start:100%;margin-inline-start:6px;bottom:10px;padding:2px 8px;border-radius:999px;background:#160829cc;border:1px solid #d6b06188;color:#efe6fb;font-size:12px;direction:ltr;white-space:nowrap}
+.crownN b{color:var(--g2)}
+.crown.pulse{animation:crownp .9s}
+@keyframes crownp{40%{filter:drop-shadow(0 0 22px #ffd978) drop-shadow(0 8px 14px #0008)}}
+.gart{display:block;position:relative}
+.gart img{display:block;width:100%;height:100%;object-fit:contain}
+.gart svg{display:none;width:100%;height:100%}
+.gart.noimg svg{display:block}
+@media(max-width:700px){.crown{width:min(300px,78vw);height:46px;top:62px;padding-bottom:6px}.slots{gap:3px}.crownN{font-size:11px;bottom:8px}body.hascrown .screen{padding-top:128px!important}}
+@media(max-width:420px){.crownN{inset-inline-start:auto;inset-inline-end:100%;margin:0 4px 0 0}}
+.icobtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#ffffff12;border:1px solid #d6b06155;color:var(--g2)}
+.icobtn svg{width:22px;height:22px}
+@media(max-width:520px){.brand span{display:none}}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e3a8"/><stop offset="1" stop-color="#9a742e"/></linearGradient></defs><path d="M20 3l4.5 9.2 10 1.5-7.3 7 1.8 10L20 26l-9 4.7 1.8-10-7.3-7 10-1.5z" fill="url(#bg1)"/></svg>
+    <span>أمٌّ ريادية</span>
+  </div>
+  <div class="crown" id="crown" hidden aria-label="تاج الجواهر الريادية">
+    <svg class="crownbg" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="crG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c4"/><stop offset=".45" stop-color="#d6b061"/><stop offset="1" stop-color="#8a6622"/></linearGradient></defs><path d="M8 82V40l38 18L90 10l42 40L200 4l68 46 42-40 44 48 38-18v42z" fill="url(#crG)" stroke="#fff4cc" stroke-opacity=".6" stroke-width="2"/><path d="M8 70h384" stroke="#8a6622" stroke-width="3"/><circle cx="200" cy="8" r="6" fill="#fff4cc"/><circle cx="90" cy="14" r="4" fill="#fff4cc"/><circle cx="310" cy="14" r="4" fill="#fff4cc"/></svg>
+    <div class="slots" id="crownSlots"></div>
+    <span class="crownN"><b id="crownN">0</b>/10</span>
+  </div>
+  <div class="chip" id="timer" hidden title="الوقت المستغرق"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b id="timerTxt">00:00</b></div>
+  <button class="icobtn" id="muteBtn" aria-label="كتم الصوت"></button>
+</header>
+
+<!-- ================= شاشة التسجيل ================= -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center;min-height:calc(100vh - 150px)}
+.emblem{position:relative;aspect-ratio:1;max-width:520px;width:100%;margin:auto}
+.emblem svg{width:100%;height:100%;overflow:visible}
+.float{animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+.spin{transform-origin:260px 260px;animation:spin 26s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.reg h1{font-size:clamp(38px,5.6vw,64px);margin-bottom:8px}
+.reg .sub{font-family:Amiri,serif;font-size:clamp(22px,2.6vw,30px);color:var(--g2);margin:0 0 18px}
+.welcome{font-size:17px;color:#e9defa;max-width:56ch;margin:0 0 26px;padding-inline-start:16px;border-inline-start:2px solid var(--g)}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:24px;border-radius:24px;background:linear-gradient(160deg,#ffffff14,#ffffff06);border:1px solid #d6b06155;box-shadow:0 30px 70px #0006}
+.form .full{grid-column:1/-1}
+.form label{display:grid;gap:6px;font-weight:600;color:var(--g2);font-size:14px}
+.form input,.form select{height:52px;padding:0 16px;border-radius:14px;border:1.5px solid #ffffff2a;background:#fffdf8;color:var(--ink);font-weight:500}
+.form input:focus,.form select:focus{border-color:var(--g);outline:none;box-shadow:0 0 0 4px #d6b06140}
+.err{grid-column:1/-1;color:#ffcfcf;font-size:14px;min-height:1em;margin:0}
+.form .btn{grid-column:1/-1;font-size:18px;min-height:58px}
+.teachlink{display:inline-block;margin-top:16px;color:#c9b8e8;font-size:14px}
+@media(max-width:860px){.hero{grid-template-columns:1fr;gap:10px;min-height:0}.emblem{max-width:300px;order:-1}}
+@media(max-width:520px){.form{grid-template-columns:1fr;padding:18px}}
+</style>
+<section class="screen" id="s-register">
+  <div class="hero">
+    <div class="reg">
+      <h1 class="goldtxt">أُمٌّ رِيَادِيَّةٌ</h1>
+      <p class="sub">بِفِكْرِي أَصْنَعُ أَثَرِي</p>
+      <p class="welcome">«لأن الإبداع يبدأ بفكرة، والريادة تبدأ بخطوة، ندعوكِ لخوض رحلة استثنائية تجمع بين البرمجة والتفكير والريادة، لتصنعي بفكركِ أثرًا ملهمًا.»</p>
+      <form class="form" id="regForm" novalidate>
+        <label class="full">اسم الأم<input id="fMother" autocomplete="name" placeholder="الاسم الثلاثي"></label>
+        <label class="full">اسم الطالب أو الطالبة<input id="fStudent" placeholder="اسم الابن أو الابنة"></label>
+        <label>الصف<select id="fGrade"><option value="">اختاري الصف</option></select></label>
+        <label>الشعبة<input id="fSection" placeholder="مثال: أ"></label>
+        <p class="err" id="regErr" role="alert"></p>
+        <button class="btn" type="submit">ابدئي رحلة الإبداع
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      </form>
+      <a class="teachlink" href="#teacher">لوحة المعلمة</a>
+    </div>
+    <div class="emblem float" aria-hidden="true">
+      <svg viewBox="0 0 520 520">
+        <defs>
+          <radialGradient id="orb" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#b48cf5"/><stop offset=".45" stop-color="#5b2ea8"/><stop offset="1" stop-color="#1a0b33"/></radialGradient>
+          <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c4"/><stop offset=".35" stop-color="#e2bd6b"/><stop offset=".7" stop-color="#a77d33"/><stop offset="1" stop-color="#f3d98f"/></linearGradient>
+          <linearGradient id="goldv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4cc"/><stop offset=".5" stop-color="#d9b062"/><stop offset="1" stop-color="#8f6a26"/></linearGradient>
+          <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f6e3a8" stop-opacity=".55"/><stop offset="1" stop-color="#f6e3a8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="shine" cx="35%" cy="25%" r="35%"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle cx="260" cy="260" r="250" fill="url(#glow)"/>
+        <ellipse cx="260" cy="470" rx="150" ry="18" fill="#000" opacity=".35"/>
+        <g class="spin"><ellipse cx="260" cy="260" rx="236" ry="74" fill="none" stroke="url(#gold)" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round" transform="rotate(-18 260 260)"/></g>
+        <circle cx="260" cy="250" r="168" fill="url(#orb)"/>
+        <circle cx="260" cy="250" r="168" fill="none" stroke="url(#gold)" stroke-width="7"/>
+        <circle cx="260" cy="250" r="150" fill="none" stroke="#f6e3a8" stroke-opacity=".25" stroke-width="1.5"/>
+        <!-- مصباح الفكرة -->
+        <path d="M260 140c-48 0-84 36-84 80 0 30 15 50 32 66 11 11 16 22 16 36h72c0-14 5-25 16-36 17-16 32-36 32-66 0-44-36-80-84-80z" fill="url(#goldv)"/>
+        <path d="M260 156c-38 0-66 28-66 64" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="6" stroke-linecap="round"/>
+        <rect x="226" y="330" width="68" height="14" rx="7" fill="url(#gold)"/>
+        <rect x="232" y="349" width="56" height="12" rx="6" fill="url(#gold)"/>
+        <path d="M244 366h32l-6 14h-20z" fill="#8f6a26"/>
+        <!-- رمز البرمجة داخل المصباح -->
+        <path d="M238 206l-22 18 22 18M282 206l22 18-22 18M268 196l-16 56" fill="none" stroke="#3a1b6b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="260" cy="250" r="168" fill="url(#shine)"/>
+        <g fill="url(#gold)"><circle cx="66" cy="188" r="9"/><circle cx="462" cy="330" r="12"/><circle cx="430" cy="120" r="6"/><circle cx="96" cy="380" r="6"/></g>
+        <path d="M455 200l5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z" fill="#f6e3a8"/>
+        <path d="M70 290l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1z" fill="#f6e3a8"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ================= شاشة البوابات ================= -->
+<style>
+.hubhead{text-align:center;margin:0 auto 34px;max-width:720px}
+.hubhead h2{font-size:clamp(32px,4.4vw,48px)}
+.hubhead p{color:#ddd0f3;margin:10px 0 0;font-size:17px}
+.gates{display:grid;grid-template-columns:repeat(var(--gn,3),minmax(0,1fr));gap:26px;perspective:1400px}
+.gate{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;background:none;border:0;padding:0;color:inherit;text-align:center}
+.arch{position:relative;width:100%;aspect-ratio:3/3.9;border-radius:999px 999px 20px 20px;padding:12px;background:linear-gradient(140deg,#fff2c4,#d9b062 30%,#8f6a26 55%,#f3d98f 75%,#a77d33);box-shadow:0 40px 70px #0009,0 0 0 1px #fff3 inset;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .6s}
+.door{position:absolute;inset:12px;border-radius:999px 999px 12px 12px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;box-shadow:inset 0 0 0 2px #0003,inset 0 -40px 60px #0006}
+.door::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,#ffffff22,transparent 30%);animation:spin 14s linear infinite}
+.door::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 12%,#ffffff40,transparent 70%)}
+.door>*{position:relative;z-index:1}
+.gico{width:46%;filter:drop-shadow(0 12px 18px #0007)}
+.door h3{font-size:clamp(24px,2.5vw,32px);color:#fff;text-shadow:0 3px 10px #0008}
+.door small{font-size:13px;color:#f3eaff;opacity:.9;line-height:1.5;max-width:22ch}
+.t-code .door{background:radial-gradient(circle at 50% 30%,#8b5cf0,#3d1a7c 60%,#1c0a3a)}
+.t-minds .door{background:radial-gradient(circle at 50% 30%,#d16fc9,#6e2577 58%,#2a0b33)}
+.t-impact .door{background:radial-gradient(circle at 50% 30%,#f0c46a,#9a6420 55%,#3d230c)}
+.gate:not(.done):hover .arch,.gate:not(.done):focus-visible .arch{transform:translateY(-10px) rotateX(8deg);box-shadow:0 60px 80px #000a,0 0 60px #d6b06155}
+.pedestal{width:78%;height:16px;border-radius:50%;background:radial-gradient(#000a,transparent 70%);margin-top:-6px}
+.gstat{display:flex;align-items:center;gap:10px;width:86%;font-size:14px;color:var(--g2)}
+.gpbar{flex:1;height:8px;border-radius:9px;background:#ffffff1c;overflow:hidden}
+.gpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--g3),var(--g2));border-radius:inherit;transition:width .8s}
+.gstat b{font-variant-numeric:tabular-nums;direction:ltr}
+.gate.done{cursor:default}
+.gate.done .door{filter:saturate(.7) brightness(.8)}
+.medalbadge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:72px;z-index:3;filter:drop-shadow(0 8px 12px #0009)}
+.hubdone{display:inline-block;margin:12px 0 0;padding:6px 18px;border-radius:999px;background:#ffffff12;border:1px solid #d6b06166;color:#efe6fb;font-weight:600}
+.hubdone b{color:var(--g2);font-size:18px}
+.seal{position:absolute;top:-18px;left:50%;transform:translateX(-50%);z-index:4;display:grid;justify-items:center;gap:2px;animation:sealin .7s cubic-bezier(.2,1.4,.4,1) both}
+.seal svg{width:clamp(64px,7vw,86px);filter:drop-shadow(0 8px 14px #000a) drop-shadow(0 0 16px #ffd97866)}
+.seal span{padding:3px 12px;border-radius:999px;background:linear-gradient(180deg,var(--g2),var(--g3));color:var(--p9);font-weight:700;font-size:13px;box-shadow:0 6px 12px #0007}
+@keyframes sealin{from{transform:translateX(-50%) scale(.3) rotate(-30deg);opacity:0}}
+.gate.done .gstat span{color:var(--g2);font-weight:700}
+.hubfoot{text-align:center;margin-top:30px;color:#cbbbe6;font-size:15px}
+@media(max-width:1100px){.gates{--gn:3!important}}
+@media(max-width:680px){.gates{--gn:2!important}}
+@media(max-width:860px){.gates{grid-template-columns:1fr;gap:26px;max-width:360px;margin:auto}.arch{aspect-ratio:3/3.2}}
+</style>
+<section class="screen" id="s-hub">
+  <div class="hubhead">
+    <h2 class="goldtxt" id="hubTitle">اختاري بوابتكِ الأولى</h2>
+    <p class="hubdone" id="hubDone"></p>
+    <p id="hubSub">بوابات التحدي تنتظركِ، ابدئي بأيّها شئتِ. كل بوابة تمنحكِ وسامًا ذهبيًا عند إتمامها.</p>
+  </div>
+  <div class="gates" id="gates"></div>
+  <p class="hubfoot">يُحفظ تقدّمكِ تلقائيًا، ويُحتسب الوقت منذ بداية الرحلة حتى إتمام جميع البوابات.</p>
+</section>
+
+<!-- ================= شاشة السؤال ================= -->
+<style>
+.qwrap{max-width:880px;margin:auto}
+.qtop{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.qtop h2{font-size:30px;margin-inline-end:auto}
+.qcount{font-weight:600;color:var(--g2);font-variant-numeric:tabular-nums}
+.qprog{height:10px;border-radius:9px;background:#ffffff1a;overflow:hidden;margin-bottom:22px;box-shadow:inset 0 1px 3px #0006}
+.qprog i{display:block;height:100%;background:linear-gradient(90deg,var(--g3),var(--g),var(--g2));border-radius:inherit;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.qcard{background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(20px,4vw,40px);box-shadow:0 40px 90px #0008,0 0 0 1px #d6b06166;position:relative;overflow:hidden}
+.qcard::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,var(--g3),var(--g2),var(--g3))}
+.qcard.swap{animation:swap .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateX(-30px) rotateY(-8deg)}to{opacity:1;transform:none}}
+.qtags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.qtag{font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;background:#efe6fb;color:var(--p6)}
+.qtag.gold{background:#f8eccb;color:#7a5a1c}
+.qtext{font-size:clamp(19px,2.2vw,23px);font-weight:600;line-height:1.75;margin:0 0 20px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.opt{display:flex;align-items:center;gap:14px;text-align:start;min-height:64px;padding:14px 16px;border-radius:18px;border:2px solid var(--line);background:#fff;color:var(--ink);font-weight:500;line-height:1.6;transition:border-color .2s,background .2s,transform .15s,box-shadow .2s}
+.opt:hover{border-color:#c9b3ec;transform:translateY(-2px)}
+.opt .lt{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#f2ecfa;color:var(--p6);transition:.2s}
+.opt.sel{border-color:var(--p5);background:#f6f0ff;box-shadow:0 10px 24px #6a3dbd30}
+.opt.sel .lt{background:linear-gradient(180deg,var(--p5),var(--p7));color:#fff}
+.opts.locked .opt{pointer-events:none}
+.opt.right{border-color:#d6b061;background:linear-gradient(160deg,#fff8e1,#fbe9b7);box-shadow:0 0 0 3px #d6b06155,0 10px 24px #d6b06144}
+.opt.right .lt{background:linear-gradient(180deg,var(--g2),var(--g3));color:var(--p9)}
+.opt.right::after{content:"✓";margin-inline-start:auto;font-weight:800;color:#8a6622;font-size:20px}
+.opt.wrong{border-color:#e8b4c3;background:#fdf1f4;opacity:.85}
+.qfoot .note.ok{color:#8a6622;font-weight:700}.qfoot .note.no{color:var(--p6);font-weight:700}
+.qfoot{display:flex;align-items:center;gap:16px;margin-top:26px;flex-wrap:wrap}
+.qfoot .note{color:var(--mut);font-size:14px;margin-inline-end:auto}
+.qfoot .btn{background:linear-gradient(180deg,var(--p5),var(--p7));color:#fff;box-shadow:0 12px 30px #4b278755}
+.qback{margin-top:18px}
+/* البلوكات البرمجية */
+.blocks{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;padding:20px;border-radius:18px;background:#f6f2fc;border:1px dashed #d8c9ef;direction:rtl;max-width:100%}
+.blk{position:relative;padding:10px 18px;border-radius:10px;color:#fff;font-weight:600;font-size:16px;box-shadow:inset 0 -3px 0 #0002,0 2px 0 #0001}
+.blk.event{background:#e0a92b;border-radius:22px 22px 10px 10px;padding-top:14px}
+.blk.motion{background:#4c87ea}
+.blk.collect{background:#2fa36b}
+.blk.looks{background:#8e5fd6}
+.blk.c{padding:0;background:#ee8a2c;border-radius:10px;min-width:220px}
+.blk.c .cap{padding:10px 18px}
+.blk.c .in{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-inline-start:22px;padding:3px 0 3px;background:#f6f2fc;border-radius:0 8px 8px 0}
+.blk.c .foot{height:18px}
+.seq{display:flex;gap:10px;flex-wrap:wrap;direction:ltr;justify-content:center}
+.seq span{width:68px;height:76px;display:grid;place-items:center;font-size:28px;font-weight:700;border-radius:16px;color:#fff;background:linear-gradient(160deg,#8b5cf0,#4b2787);box-shadow:0 8px 0 #2b1458,0 14px 20px #4b278744;transform:perspective(400px) rotateX(10deg)}
+.seq span.q{background:linear-gradient(160deg,var(--g2),var(--g3));color:var(--p9);box-shadow:0 8px 0 #6e5220,0 14px 20px #9a742e55}
+.qimg{max-width:100%;border-radius:16px;margin:auto;display:block}
+@media(max-width:640px){.opts{grid-template-columns:1fr}.qtop h2{font-size:24px}.seq span{width:54px;height:62px;font-size:22px}.qfoot .btn{width:100%}}
+</style>
+<section class="screen" id="s-quiz">
+  <div class="qwrap">
+    <div class="qtop"><h2 class="goldtxt" id="qTitle"></h2><span class="qcount" id="qCount"></span></div>
+    <div class="qprog" role="progressbar" aria-label="التقدم في التحدي" id="qProgBox"><i id="qProg" style="width:0"></i></div>
+    <article class="qcard" id="qCard"></article>
+    <button class="btn ghost qback" id="qBack">العودة إلى البوابات</button>
+  </div>
+</section>
+
+<!-- ================= لعبة «شفرة الإبداع» ثلاثية الأبعاد ================= -->
+<style>
+#s-game{max-width:1400px;padding-top:80px;padding-bottom:110px}
+.ghud{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.ghud h2{font-size:30px}
+.gstage{font-weight:700;color:var(--g2);font-size:16px;padding:6px 14px;border-radius:999px;background:#ffffff12;border:1px solid #d6b06155}
+.gstage b{font-variant-numeric:tabular-nums}
+.gprog{flex:1;min-width:140px;height:10px;border-radius:9px;background:#ffffff1a;overflow:hidden;box-shadow:inset 0 1px 3px #0006}
+.gprog i{display:block;height:100%;background:linear-gradient(90deg,var(--g3),var(--g),var(--g2));border-radius:inherit;transition:width .7s}
+.gtime{direction:ltr;font-variant-numeric:tabular-nums;font-weight:700;color:var(--g2);display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:999px;background:#ffffff12;border:1px solid #d6b06155}
+.gmain{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.stage3d{position:relative;height:clamp(380px,66vh,680px);border-radius:28px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#5e34a3 0%,#33185f 45%,#170930 100%);box-shadow:0 40px 80px #0008,0 0 0 1px #d6b06166,inset 0 0 120px #0006}
+.stage3d::before{content:"";position:absolute;inset:0;background:radial-gradient(1.5px 1.5px at 12% 18%,#f6e3a8,transparent),radial-gradient(1.5px 1.5px at 78% 12%,#fff,transparent),radial-gradient(1px 1px at 40% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 88% 40%,#f6e3a8,transparent),radial-gradient(1px 1px at 22% 46%,#fff,transparent);pointer-events:none}
+.stage3d canvas{position:absolute;inset:0;display:block}
+.mission{position:absolute;top:14px;inset-inline:14px;z-index:2;display:flex;gap:10px;align-items:flex-start;padding:10px 16px;border-radius:16px;background:#160829b3;backdrop-filter:blur(6px);border:1px solid #d6b06144;font-size:15px;color:#efe6fb}
+.mission b{color:var(--g2);flex:none}
+.mission span{flex:1}
+.noscene{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:#e3d7f7}
+.result{position:absolute;inset:auto 14px 14px;z-index:3;display:none;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;border-radius:18px;background:#fffdf8;color:var(--ink);box-shadow:0 20px 50px #0008;animation:rise .5s}
+.result.on{display:flex}
+.result .ic{width:46px;height:46px;flex:none}
+.result h3{font-size:22px;color:var(--p7)}
+.result p{margin:0;color:var(--mut);font-size:14px}
+.result .btn{margin-inline-start:auto}
+.gopts{display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:28px;background:linear-gradient(160deg,#ffffff14,#ffffff06);border:1px solid #d6b06155}
+.gopts h3{font-size:22px;color:var(--g2)}
+.ogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1}
+.ocard{container-type:inline-size;position:relative;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px;border-radius:20px;border:2px solid transparent;background:#fffdf8;color:var(--ink);text-align:start;box-shadow:0 12px 26px #0005;transition:transform .2s,border-color .2s,box-shadow .2s,opacity .3s}
+.ocard:hover{transform:translateY(-3px)}
+.ocard .lt{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;background:#efe6fb;color:var(--p6);font-family:"IBM Plex Sans Arabic",sans-serif}
+.ocard.sel{border-color:var(--g);box-shadow:0 0 0 4px #d6b06155,0 16px 34px #0006}
+.ocard.sel .lt{background:linear-gradient(180deg,var(--g2),var(--g3));color:var(--p9)}
+.ogrid.locked .ocard{pointer-events:none}
+.ogrid.locked .ocard:not(.sel){opacity:.42}
+/* بلوكات على طراز Code.org */
+.prog{direction:ltr;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:4px 0 6px;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+.cb{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:5px 12px 5px 10px;border-radius:7px;color:#fff;font-size:13.5px;font-weight:600;line-height:1.2;white-space:nowrap;box-shadow:inset 0 -2px 0 #0003;margin-bottom:3px;transition:transform .2s,box-shadow .2s,filter .2s}
+.cb::before{content:"";position:absolute;top:-1px;left:12px;width:16px;height:5px;border-radius:0 0 5px 5px;background:#fffdf8}
+.cb::after{content:"";position:absolute;bottom:-5px;left:12px;width:16px;height:5px;border-radius:0 0 5px 5px;background:inherit;z-index:1}
+.cb svg{width:16px;height:16px;flex:none}
+.cb.hat{background:#c9a24f;color:#2a1648;border-radius:16px 16px 7px 7px;padding-top:7px}
+.cb.hat::before{display:none}
+.cb.move{background:#5f6be0}
+.cb.left,.cb.right{background:#2e9db0}
+.cb.collect{background:#d07a3c}
+.cb.rep{flex-direction:column;align-items:stretch;padding:0;background:#e0a12a;gap:0}
+.cb.rep>.rh{display:flex;align-items:center;gap:7px;padding:6px 12px 6px 10px}
+.cb.rep .num{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 6px;border-radius:11px;background:#fff;color:#8a5a0a;font-weight:700}
+.cb.rep>.rb{display:flex;flex-direction:column;align-items:flex-start;margin-left:14px;padding:4px 0 2px 0;background:#fffdf8;border-radius:6px 0 0 6px}
+.cb.rep>.rf{height:12px;border-radius:0 0 7px 7px}
+.cb .iter{display:none;margin-left:4px;padding:1px 7px;border-radius:9px;background:#2a1648;color:#f6e3a8;font-size:11px}
+.cb.hl{filter:brightness(1.18) saturate(1.1);box-shadow:0 0 0 3px #f6e3a8,0 0 18px 4px #d6b061aa,inset 0 -2px 0 #0003;transform:translateX(5px);z-index:2}
+.cb.rep.hl{transform:none}
+.cb.rep.hl .iter{display:inline-block}
+.gbar{position:fixed;inset:auto 0 0;z-index:30;display:flex;align-items:center;justify-content:center;gap:14px;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#140726f5 60%,#14072600)}
+.gbar .ghost{position:absolute;inset-inline-start:18px}
+.runbtn{min-width:220px;min-height:62px;font-size:22px;letter-spacing:.5px;font-family:"IBM Plex Sans Arabic",sans-serif;direction:ltr;position:relative;overflow:hidden}
+.runbtn svg{width:22px;height:22px}
+.runbtn:not(:disabled)::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#fff8 50%,transparent 70%);transform:translateX(-120%);animation:sheen 2.6s ease-in-out infinite}
+@keyframes sheen{60%,100%{transform:translateX(120%)}}
+@container (max-width:200px){.cb{font-size:11px;min-height:26px;padding:3px 7px 3px 6px;gap:5px}.cb svg{width:12px;height:12px}.cb.rep>.rh{padding:4px 7px 4px 6px;gap:5px}.cb.rep>.rb{margin-left:9px}.cb .tw{display:none}.cb.rep .num{min-width:20px;height:18px}.cb::before,.cb::after{left:8px;width:12px}}
+body.ingame #timer{display:none!important}
+@media(max-width:980px){.gmain{grid-template-columns:1fr}.stage3d{height:min(52vh,460px)}}
+@media(max-width:640px){.cb{font-size:12px;min-height:28px;padding:4px 9px 4px 8px}.cb svg{width:14px;height:14px}.ocard{padding:10px 8px}.ocard .lt{width:28px;height:28px;font-size:14px}.gbar .ghost{display:none}.runbtn{width:100%}.ghud h2{font-size:24px}.mission{font-size:14px}}
+</style>
+<section class="screen" id="s-game">
+  <div class="ghud">
+    <h2 class="goldtxt">شفرة الإبداع</h2>
+    <span class="gstage">المرحلة <b id="gNum">1</b> من <b id="gTot">10</b></span>
+    <div class="gprog" role="progressbar" aria-label="التقدم في التحدي"><i id="gProg" style="width:0"></i></div>
+    <span class="gtime"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b id="gTime">00:00</b></span>
+  </div>
+  <div class="gmain">
+    <div class="stage3d" id="stage3d">
+      <div class="mission"><b id="gLvlName">المهمة</b><span id="gMission"></span></div>
+      <div class="result" id="gResult" role="status"></div>
+    </div>
+    <div class="gopts">
+      <h3>اختاري الكود الصحيح</h3>
+      <div class="ogrid" id="gOpts" role="radiogroup" aria-label="الأكواد البرمجية"></div>
+    </div>
+  </div>
+  <div class="gbar">
+    <button class="btn ghost" id="gBack">العودة إلى البوابات</button>
+    <button class="btn runbtn" id="runBtn" disabled><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 001.5.9l12-7.5a1 1 0 000-1.7l-12-7.5A1 1 0 007 4.5z"/></svg>Run</button>
+  </div>
+</section>
+
+<!-- ================= لعبة «مهندسة المكعبات» ================= -->
+<style>
+#s-cubes{max-width:1400px;padding-top:80px;padding-bottom:120px}
+.chud{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.chud h2{font-size:30px}
+.cmission{color:#e6dbf7;margin:0 0 14px;font-size:16px}
+.cviews{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:16px}
+.vbox{position:relative;height:clamp(300px,52vh,560px);border-radius:26px;overflow:hidden;background:radial-gradient(120% 90% at 50% 15%,#5e34a3 0%,#33185f 50%,#170930 100%);box-shadow:0 30px 70px #0008,0 0 0 1px #d6b06166}
+.vbox.build{box-shadow:0 30px 70px #0008,0 0 0 2px #d6b061aa,0 0 40px #d6b06133}
+.vbox canvas{position:absolute;inset:0;cursor:grab}
+.vbox.build canvas{cursor:crosshair}
+.vlabel{position:absolute;top:12px;inset-inline-start:12px;z-index:2;display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#160829b3;border:1px solid #d6b06155;color:var(--g2);font-weight:700;font-size:14px;pointer-events:none}
+.vhelp{position:absolute;bottom:10px;inset-inline:12px;z-index:2;text-align:center;font-size:12.5px;color:#cbbbe6;pointer-events:none}
+.cpanel{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:16px;padding:16px;border-radius:24px;background:linear-gradient(160deg,#ffffff14,#ffffff06);border:1px solid #d6b06155}
+.cpanel h4{margin:0 0 10px;font-size:15px;color:var(--g2);font-weight:700}
+.tray{display:flex;gap:10px;flex-wrap:wrap}
+.chipc{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:84px;padding:10px 6px 8px;border-radius:18px;border:2px solid transparent;background:#fffdf8;color:var(--ink);font-size:13px;font-weight:600;box-shadow:0 10px 22px #0005;transition:transform .15s,border-color .2s,opacity .2s}
+.chipc:hover{transform:translateY(-3px)}
+.chipc svg{width:44px;height:44px}
+.chipc .cnt{position:absolute;top:-8px;inset-inline-end:-8px;min-width:26px;height:26px;padding:0 6px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(180deg,var(--p5),var(--p7));color:#fff;font-size:13px;font-weight:700;border:2px solid #fffdf8}
+.chipc.sel{border-color:var(--g);box-shadow:0 0 0 4px #d6b06166,0 12px 26px #0006}
+.chipc.empty{opacity:.35;pointer-events:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tool{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:8px 14px;border-radius:14px;border:1.5px solid #d6b06155;background:#ffffff10;color:#efe6fb;font-weight:600;transition:background .2s,border-color .2s}
+.tool svg{width:20px;height:20px}
+.tool:hover{background:#ffffff1c}
+.tool.on{background:linear-gradient(180deg,var(--g2),var(--g) 60%,var(--g3));color:var(--p9);border-color:transparent}
+.tool.sm{min-height:40px;padding:6px 12px;font-size:14px}
+.chint{min-height:1.6em;margin:10px 0 0;color:var(--g2);font-size:14px}
+.cbar{position:fixed;inset:auto 0 0;z-index:30;display:flex;align-items:center;justify-content:center;gap:14px;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#140726f5 60%,#14072600)}
+.cbar .checkbtn{min-width:260px;min-height:60px;font-size:20px}
+.vbox.shake{animation:shk .45s}
+@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+/* بطاقة جوهرة الإتقان */
+.gemcard{position:relative;max-width:480px;width:100%;text-align:center;padding:34px 28px 28px;border-radius:30px;background:linear-gradient(170deg,#fffdf8,#f7efdd);color:var(--ink);box-shadow:0 40px 90px #000b,0 0 0 2px #d6b061,0 0 80px #d6b06155;animation:cardin .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cardin{from{opacity:0;transform:translateY(30px) rotateX(18deg) scale(.9)}to{opacity:1;transform:none}}
+.gemcard .gemart{width:120px;margin:-90px auto 8px;filter:drop-shadow(0 18px 24px #5b25b588);animation:float 4s ease-in-out infinite}
+.gemcard small{display:block;color:#8a6622;font-weight:700;letter-spacing:.3px;margin-bottom:4px}
+.gemcard h3{font-size:40px;color:var(--p7);margin-bottom:12px}
+.gemcard blockquote{margin:0 0 18px;font-family:Amiri,serif;font-size:22px;line-height:1.75;color:var(--ink)}
+.gemcard .stats{display:flex;justify-content:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.gemcard .stats span{padding:6px 14px;border-radius:999px;background:#efe6fb;color:var(--p6);font-weight:600;font-size:14px}
+.gemcard .stats b{direction:ltr;display:inline-block}
+.gate.soon{cursor:default}
+.gate.soon .door{filter:saturate(.45) brightness(.62)}
+.t-ideas .door{background:radial-gradient(circle at 50% 30%,#8b5cf0,#3d1a7c 60%,#1c0a3a)}
+.t-secrets .door{background:radial-gradient(circle at 50% 30%,#d16fc9,#6e2577 58%,#2a0b33)}
+.t-focus .door{background:radial-gradient(circle at 50% 30%,#4fd1c5,#1f6f78 52%,#0d2a3a)}
+.t-light .door{background:radial-gradient(circle at 50% 25%,#ffe08a 0%,#b8862b 22%,#4b2787 55%,#160829)}
+.t-memory .door{background:radial-gradient(circle at 50% 30%,#f0c46a,#9a6420 55%,#3d230c)}
+@media(max-width:980px){.cviews{grid-template-columns:1fr}.vbox{height:min(42vh,380px)}.vbox.model{height:min(30vh,260px)}.cpanel{grid-template-columns:1fr}}
+@media(max-width:560px){.vbox{height:320px}.vbox.model{height:220px}.cmission{font-size:15px}.chipc{width:70px}.chipc svg{width:36px;height:36px}.cbar .checkbtn{min-width:0;flex:1;font-size:17px}.tool{padding:8px 10px;font-size:14px}}
+</style>
+<section class="screen" id="s-cubes">
+  <div class="chud">
+    <h2 class="goldtxt" id="cChTitle">هندسة الأفكار</h2>
+    <span class="gstage" id="cLvl">مهندسة المكعبات</span>
+    <div class="gprog" role="progressbar" aria-label="التقدم في التحدي"><i id="cProg" style="width:0"></i></div>
+    <span class="gtime" title="وقت هذه اللعبة"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b id="cTime">00:00</b></span>
+  </div>
+  <p class="cmission" id="cMission"></p>
+  <div class="cviews">
+    <div class="vbox model" id="cModel"><span class="vlabel">النموذج</span><span class="vhelp">اسحبي لتدوير النموذج</span></div>
+    <div class="vbox build" id="cBuild"><span class="vlabel">مساحة البناء</span><span class="vhelp" id="cBuildHelp">اختاري لونًا ثم اضغطي على خانة أو فوق مكعب • اسحبي للتدوير</span></div>
+  </div>
+  <div class="cpanel">
+    <div>
+      <h4>المكعبات المتاحة</h4>
+      <div class="tray" id="cTray"></div>
+    </div>
+    <div>
+      <h4>الأدوات</h4>
+      <div class="tools" role="radiogroup" aria-label="أداة البناء">
+        <button class="tool on" data-tool="add" role="radio" aria-checked="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>إضافة</button>
+        <button class="tool" data-tool="move" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>تحريك</button>
+        <button class="tool" data-tool="remove" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>إزالة</button>
+      </div>
+      <div class="tools">
+        <button class="tool sm" id="cUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>تراجع</button>
+        <button class="tool sm" id="cClear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>مسح الكل</button>
+        <button class="tool sm" id="cReset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/></svg>إعادة الزاوية</button>
+        <button class="tool sm on" id="cLink" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>تدوير متزامن</button>
+      </div>
+    </div>
+    <p class="chint" id="cHint" role="status" aria-live="polite"></p>
+  </div>
+  <div class="cbar">
+    <button class="btn ghost" id="cSkip">تخطي</button>
+    <button class="btn checkbtn" id="cCheck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>تحقق من التركيب</button>
+  </div>
+</section>
+<div class="overlay" id="gemOv" role="dialog" aria-modal="true" aria-labelledby="gemTitle">
+  <div class="rays"></div>
+  <div class="gemcard">
+    <svg class="gemart" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gmA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9c2ff"/><stop offset=".5" stop-color="#8a4ee6"/><stop offset="1" stop-color="#3d1a7c"/></linearGradient><linearGradient id="gmG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c4"/><stop offset=".5" stop-color="#d6b061"/><stop offset="1" stop-color="#8a6622"/></linearGradient></defs><circle cx="60" cy="62" r="54" fill="url(#gmG)"/><circle cx="60" cy="62" r="46" fill="#2a1150"/><path d="M38 44h44l12 16-34 40-34-40z" fill="url(#gmA)"/><path d="M26 60h68M38 44l10 16 12-16 12 16 10-16M48 60l12 40 12-40" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.6"/><path d="M42 48l8 10" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg>
+    <small>بطاقة ريادية</small>
+    <h3 id="gemTitle">جوهرة الإتقان</h3>
+    <blockquote id="gemText"></blockquote>
+    <div class="stats"><span>الوقت: <b id="gemTime">00:00</b></span><span id="gemChecks"></span></div>
+    <button class="btn" id="gemBtn">متابعة</button>
+  </div>
+</div>
+
+<!-- ================= الشاشة العامة للألعاب المصغّرة ================= -->
+<style>
+#s-play{max-width:1100px;padding-top:80px;padding-bottom:120px}
+.pstage{position:relative;min-height:420px;padding:clamp(16px,3vw,30px);border-radius:28px;background:radial-gradient(120% 90% at 50% 10%,#5e34a3 0%,#33185f 50%,#170930 100%);box-shadow:0 30px 70px #0008,0 0 0 1px #d6b06166}
+.pstage.shake{animation:shk .45s}
+.mtitle{margin:0 0 14px;color:var(--g2);font-weight:600;font-size:15px;text-align:center}
+/* مسار النور */
+.pipes{direction:ltr;display:flex;align-items:stretch;justify-content:center;gap:6px;perspective:1100px}
+.pgrid{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:8px;width:min(100%,460px);padding:14px;border-radius:22px;background:linear-gradient(160deg,#2a1150,#1a0a33);box-shadow:0 0 0 3px #c9a24f,0 30px 50px #000a,inset 0 0 40px #0008;transform:rotateX(14deg);transform-style:preserve-3d}
+.pt{aspect-ratio:1;border:0;padding:0;border-radius:14px;background:linear-gradient(160deg,#f8f2e7,#e6d9bf);box-shadow:0 6px 0 #a88a4c,0 10px 16px #0006,inset 0 1px 0 #fff;cursor:pointer;transition:transform .15s,box-shadow .15s;overflow:hidden}
+.pt:active{transform:translateY(3px);box-shadow:0 3px 0 #a88a4c,0 6px 10px #0006}
+.pt.empty{cursor:default;background:linear-gradient(160deg,#4b2787,#33195c);box-shadow:0 6px 0 #1d0b3a,0 10px 16px #0006}
+.pt span{display:block;width:100%;height:100%;transition:transform .32s cubic-bezier(.3,1.4,.5,1)}
+.pt svg{width:100%;height:100%;display:block}
+.pg{fill:none;stroke:#b9a4d8;stroke-width:30;stroke-linecap:butt}
+.pf{fill:none;stroke:#6a3dbd;stroke-width:16}
+.pc{fill:#6a3dbd}
+.pdot{fill:#d6b061;opacity:.7}
+.pt.lit .pg{stroke:#a77d33}.pt.lit .pf{stroke:#ffd978;filter:drop-shadow(0 0 6px #ffd978)}.pt.lit .pc{fill:#ffd978}
+.pt.lit{box-shadow:0 6px 0 #a88a4c,0 10px 22px #d6b06188,inset 0 1px 0 #fff}
+.pside{display:grid;grid-template-rows:repeat(4,1fr);gap:8px;padding:14px 0;width:46px}
+.pend{display:grid;place-items:center}
+.sun{width:46px;fill:#ffd978;stroke:#ffd978;stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 10px #ffd978);animation:spin 12s linear infinite}
+.goal{width:46px;fill:#6a3dbd;stroke:none;transition:filter .4s}.goal .gl{fill:none;stroke:#fff;stroke-opacity:.5;stroke-width:1.5}
+.goal.on{fill:#ffd978;filter:drop-shadow(0 0 14px #ffd978);animation:float 1.6s ease-in-out infinite}
+.pgrid{position:relative}
+.walker{position:absolute;left:0;top:0;z-index:5;pointer-events:none;display:grid;place-items:center;transition:transform .42s cubic-bezier(.4,0,.2,1);transform:translate(-60px,0)}
+.walker svg{width:62%;filter:drop-shadow(0 0 10px #ffd978) drop-shadow(0 6px 6px #0008);animation:float 1.6s ease-in-out infinite}
+.pt.lit{transition:background .5s}
+.pt.glow{background:linear-gradient(160deg,#fff6d6,#f0cf78);box-shadow:0 6px 0 #a88a4c,0 0 26px #ffd978,inset 0 1px 0 #fff}
+.pipes.won .pgrid{box-shadow:0 0 0 3px #ffd978,0 0 50px #ffd97888,0 30px 50px #000a,inset 0 0 40px #0008}
+/* مفاتيح الريادة */
+.keys{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:18px}
+.mkey{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:8px 16px;border-radius:999px;border:0;font-weight:700;color:var(--p9);background:linear-gradient(180deg,var(--g2),var(--g) 60%,var(--g3));box-shadow:0 8px 18px #0006,inset 0 1px 0 #fff8;transition:transform .15s,opacity .2s,box-shadow .2s}
+.mkey svg{width:22px;height:22px}
+.mkey.sel{transform:translateY(-3px) scale(1.05);box-shadow:0 0 0 4px #fff,0 12px 24px #d6b06188}
+.mkey.used{opacity:.38}
+.sits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.msit{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start;text-align:start;padding:14px 16px;border-radius:18px;border:2px dashed transparent;background:#fffdf8;color:var(--ink);box-shadow:0 10px 22px #0005;font-size:15.5px;line-height:1.6;transition:border-color .2s,transform .15s}
+.msit:hover{transform:translateY(-2px);border-color:#d6b06199}
+.mn{grid-row:span 2;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#efe6fb;color:var(--p6);font-weight:700}
+.mslot{display:inline-flex;align-items:center;gap:6px;justify-self:start;padding:4px 12px;border-radius:999px;background:#f3eefa;color:#8f7fab;font-size:13px;font-weight:600}
+.mslot svg{width:16px;height:16px}
+.msit.has .mslot{background:linear-gradient(180deg,var(--g2),var(--g));color:var(--p9)}
+/* خارطة المشروع */
+.olist{list-style:none;margin:0 auto;padding:0;display:grid;gap:10px;max-width:640px;counter-reset:none}
+.ostep{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 8px;border-radius:18px;background:#fffdf8;color:var(--ink);box-shadow:0 8px 18px #0005;border:2px solid transparent;transition:border-color .2s,transform .2s}
+.ostep.sel{border-color:var(--g);transform:scale(1.02);box-shadow:0 0 0 4px #d6b06155,0 12px 24px #0006}
+.onum{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(180deg,var(--p5),var(--p7));color:#fff;font-weight:700}
+.otext{flex:1;text-align:start;border:0;background:none;color:inherit;font-weight:600;font-size:16px;padding:8px 4px;min-height:44px}
+.oarr{display:flex;flex-direction:column;gap:4px}
+.oarr button{width:40px;height:26px;border-radius:8px;border:0;background:#efe6fb;color:var(--p6);font-size:12px}
+.oarr button:disabled{opacity:.3}
+/* كنوز الذاكرة */
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:560px;margin:auto;perspective:1000px}
+.mcard{aspect-ratio:3/3.6;border:0;padding:0;background:none;cursor:pointer}
+.mi{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.3,.5,1)}
+.mcard.flip .mi{transform:rotateY(180deg)}
+.mf{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:4px;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 10px 20px #0006}
+.mback{background:linear-gradient(150deg,#6a3dbd,#33195c);border:3px solid #d6b061}
+.mback svg{width:46%;fill:#d6b061;opacity:.9}
+.mfront{transform:rotateY(180deg);background:linear-gradient(160deg,#fffdf8,#f3e8d2);border:3px solid #d6b061}
+.mfront svg{width:56%;fill:#d6b061;stroke:#8a6622}
+.mfront svg .st{fill:none;stroke:#b8903f;stroke-width:5;stroke-linecap:round}
+.mfront b{font-size:13px;color:var(--p7)}
+.mcard.got .mfront{box-shadow:0 0 0 3px #ffd978,0 0 26px #ffd97899}
+.mmoves{text-align:center;color:#e3d7f7;margin:16px 0 0}
+/* بطاقات الجواهر الريادية (20 بطاقة في شاشة واحدة) */
+.mbar{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:0 0 12px}
+.mbar>span{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#160829b3;border:1px solid #d6b06155;color:#efe6fb;font-weight:600;font-size:15px}
+.mbar svg{width:18px;height:18px}
+.mclock b,.mpairs b{color:var(--g2);font-variant-numeric:tabular-nums;direction:ltr}
+.mclock.low{border-color:#ff9db0;animation:float 1s ease-in-out infinite}.mclock.low b{color:#ffc1cd}
+.mmsg{color:var(--g2)!important}
+.mem-g{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:none}
+.mem-g .mcard{aspect-ratio:1/1.19}
+.mem-g .mfront{gap:2px;padding:6px 4px 8px;align-content:stretch;grid-template-rows:minmax(0,1fr) auto}
+.mem-g .mfront img{width:100%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 4px 6px #5b25b544)}
+.mem-g .mfront b{font-size:clamp(13px,calc(var(--cw,100px) * .15),22px);line-height:1.25;font-weight:700;color:var(--p7);padding:0 2px}
+.mem-g .mfront.noimg{grid-template-rows:1fr;place-items:center;background:radial-gradient(circle at 50% 35%,#fff,#f1e4c6)}
+.mem-g .mfront.noimg b{font-size:clamp(15px,calc(var(--cw,100px) * .17),26px)}
+.mem-g .mback svg{width:40%}
+#s-play.memfit{padding-top:70px;padding-bottom:84px}
+#s-play.memfit .chud{margin-bottom:4px}
+#s-play.memfit .chint{display:none}
+/* البحث عن الكلمات — أسرار الريادة */
+#s-play.wsfit{max-width:1440px;padding-top:68px;padding-bottom:84px}
+#s-play.wsfit .chud{margin-bottom:2px}#s-play.wsfit .cmission{margin-bottom:8px;font-size:15px}
+#s-play.wsfit .pstage{padding:14px;min-height:0}#s-play.wsfit .chint{display:none}
+.ws{--side:min(calc(100dvh - 290px),46vw,640px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}
+.wsside{display:flex;flex-direction:column;gap:8px;min-width:0}
+.wsbar{justify-content:flex-start;margin:0}
+.mpairs.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.12);box-shadow:0 0 22px #ffd97888}}
+.wslist{list-style:none;margin:0;padding:0;display:grid;gap:5px;grid-template-rows:repeat(10,minmax(0,1fr));height:calc(var(--side) - 22px)}
+.wsit{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:3px 8px 3px 6px;min-height:0;border-radius:14px;background:#fffdf8;color:var(--ink);box-shadow:0 6px 14px #0004;border:2px solid transparent;transition:border-color .4s,box-shadow .4s}
+.wsnum{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#efe6fb;color:var(--p6);font-weight:700;font-size:14px}
+.wstxt{font-size:clamp(13px,1.05vw,15.5px);line-height:1.45;font-weight:500}
+.wsslot{min-width:132px;height:30px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;padding:0 10px;border-radius:12px;border:1.5px dashed #cdb9ee;background:#f6f1fd}
+.wsslot small{font-size:11.5px;color:#8f7fab;font-weight:600}
+.wsdots{display:flex;gap:3px;direction:rtl}.wsdots i{width:6px;height:6px;border-radius:50%;background:#cdb9ee}
+.wsit.done{border-color:var(--fc);box-shadow:0 0 0 1px var(--fc),0 0 18px color-mix(in srgb,var(--fc) 45%,transparent),0 6px 14px #0004}
+.wsit.done .wsnum{background:var(--fc);color:#fff}
+.wsit.again{animation:pop .6s}
+.wsit.done .wsslot{flex-direction:row;gap:6px;border:0;background:var(--fc);box-shadow:0 0 16px var(--fc);animation:slotin .6s cubic-bezier(.2,1.4,.4,1)}
+.wsit.done .wsslot b{color:#fff;font-size:17px;font-weight:700;text-shadow:0 1px 3px #0005}
+.wsok{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:tick .5s .2s forwards}
+@keyframes tick{to{stroke-dashoffset:0}}
+@keyframes slotin{from{transform:scale(.6);opacity:0}}
+.wsboard{position:relative;padding:12px;border-radius:24px;background:linear-gradient(160deg,#2a1150,#1a0a33);box-shadow:0 0 0 3px #c9a24f,0 0 0 7px #2a1150,0 0 0 8px #c9a24f88,0 30px 60px #000a}
+.wsgrid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;width:var(--side);height:var(--side);touch-action:none;user-select:none;-webkit-user-select:none}
+.wc{position:relative;display:grid;place-items:center;border-radius:9px;background:linear-gradient(160deg,#fffdf8,#efe4cf);color:#2a1648;font-weight:700;font-size:calc(var(--side) / var(--n) * .5);line-height:1;box-shadow:inset 0 -2px 0 #d8c7a4;cursor:pointer;transition:transform .12s,background .2s,color .2s}
+.wc.s{background:linear-gradient(160deg,#fff2c4,#e8c36a);transform:scale(1.06);box-shadow:0 0 0 2px #fff,0 0 14px #ffd978;z-index:2}
+.wc.bad{background:#f3c5d2;animation:shk .35s}
+.wc.f{color:#fff;text-shadow:0 1px 3px #0006;box-shadow:0 0 12px var(--fc),inset 0 0 0 1.5px #ffffff88;animation:glowin .7s both}
+@keyframes glowin{0%{transform:scale(1)}40%{transform:scale(1.18);box-shadow:0 0 26px 6px var(--fc)}100%{transform:scale(1)}}
+.wssp{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:var(--fc);box-shadow:0 0 8px var(--fc);pointer-events:none;animation:spark .75s ease-out forwards}
+@keyframes spark{from{transform:translate(-50%,-50%) rotate(var(--a)) translateX(0);opacity:1}to{transform:translate(-50%,-50%) rotate(var(--a)) translateX(var(--d));opacity:0}}
+.wsfly{position:fixed;left:0;top:0;z-index:80;padding:6px 14px;border-radius:999px;background:var(--fc);color:#fff;font-weight:700;font-size:18px;white-space:nowrap;pointer-events:none;box-shadow:0 0 22px 6px var(--fc),0 0 60px var(--fc)}
+.wsboard.won{animation:boardwin 2.4s ease-in-out}
+@keyframes boardwin{30%,70%{box-shadow:0 0 0 3px #ffd978,0 0 0 7px #2a1150,0 0 0 8px #ffd978,0 0 80px 20px #ffd97888}}
+.wsgrid.won .wc{animation:goldwave 1.8s ease-in-out both;animation-delay:calc(var(--i) * 70ms)}
+@keyframes goldwave{0%{}35%{background:linear-gradient(160deg,#fff4cc,#e3b955);color:#5a3d0c;transform:scale(1.12);box-shadow:0 0 22px #ffd978}100%{}}
+@media(max-width:900px){.ws{grid-template-columns:1fr;--side:min(92vw,560px)}.wsboard{justify-self:center;order:-1}.wslist{height:auto;grid-template-rows:none}.wsit{padding:6px 8px}.wsslot{height:auto;min-height:32px;flex-wrap:wrap}.wstxt{font-size:14px}}
+@media(max-width:560px){.ws{--side:calc(100vw - 92px)}.wsboard{padding:8px}.wsit{grid-template-columns:auto minmax(0,1fr);gap:4px 8px;padding:8px}.wsslot{grid-column:2;justify-self:start;min-width:0;padding:4px 12px}.wsdots{display:none}.wsgrid{gap:3px}.wc{border-radius:6px}}
+#s-play.memfit .pstage{padding:14px 16px;min-height:0}
+#s-play.memfit .cmission{margin-bottom:8px}
+.mmoves b{color:var(--g2);font-variant-numeric:tabular-nums}
+/* تسلسل الذهب */
+.seqw{display:grid;place-items:center}
+.sring{position:relative;width:min(440px,82vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2a1150 0 30%,transparent 31%),radial-gradient(circle,#ffffff08 0 70%,transparent 71%);box-shadow:inset 0 0 0 3px #d6b06155}
+.sring.miss{animation:shk .45s}
+.sgem{position:absolute;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;border-radius:50%;padding:10px;background:radial-gradient(circle at 40% 30%,#ffffff22,#0000 60%),#1d0b3a;box-shadow:0 0 0 3px #d6b06188,0 10px 20px #0008;transition:transform .15s,box-shadow .15s,filter .15s;filter:brightness(.72) saturate(.8)}
+.sgem svg{width:100%;height:100%}
+.sgem:not(:disabled){cursor:pointer}
+.sgem:not(:disabled):hover{filter:brightness(.9)}
+.sgem.on{filter:brightness(1.35) saturate(1.2);transform:translate(-50%,-50%) scale(1.14);box-shadow:0 0 0 4px var(--l),0 0 40px 10px var(--c)}
+.score{position:absolute;inset:32%;display:grid;place-content:center;justify-items:center;text-align:center;gap:2px}
+.score .srd{font-family:Amiri,serif;font-size:44px;color:var(--g2);line-height:1}
+.score span{color:#cbbbe6;font-size:13px}
+.sstart{margin-top:8px;min-height:46px;padding:8px 22px}
+.sstat{margin:18px 0 0;text-align:center;color:var(--g2);font-size:16px;font-weight:600;min-height:1.6em}
+@media(max-width:560px){.mem-g{gap:7px}.mbar>span{font-size:13px;padding:5px 10px}.mem{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.pside{width:34px}.sun,.goal{width:34px}.pgrid{gap:6px;padding:10px}.score .srd{font-size:34px}.sstat{font-size:14px}.sgem{padding:7px}}
+</style>
+<section class="screen" id="s-play">
+  <div class="chud">
+    <h2 class="goldtxt" id="pChTitle"></h2>
+    <span class="gstage" id="pLvl"></span>
+    <div class="gprog" role="progressbar" aria-label="التقدم في التحدي"><i id="pProg" style="width:0"></i></div>
+    <span class="gtime" title="وقت هذه اللعبة"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b id="pTime">00:00</b></span>
+  </div>
+  <p class="cmission" id="pMission"></p>
+  <div class="pstage" id="pStage"></div>
+  <p class="chint" id="pHint" role="status" aria-live="polite" style="text-align:center"></p>
+  <div class="cbar">
+    <button class="btn ghost" id="pSkip">تخطي</button>
+    <button class="btn checkbtn" id="pCheck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span id="pCheckTxt">تحقق</span></button>
+  </div>
+</section>
+
+<!-- ================= شاشة انتقالية ================= -->
+<style>
+.brcard{position:relative;max-width:640px;width:100%;text-align:center;padding:40px clamp(22px,5vw,48px) 34px;border-radius:32px;background:linear-gradient(170deg,#fffdf8,#f6eddb);color:var(--ink);box-shadow:0 40px 90px #000b,0 0 0 2px #d6b061,0 0 90px #d6b06144;animation:cardin .8s cubic-bezier(.2,.8,.2,1) both}
+.brcard::before,.brcard::after{content:"";position:absolute;inset-inline:22%;height:2px;background:linear-gradient(90deg,transparent,#c9a24f,transparent)}
+.brcard::before{top:18px}.brcard::after{bottom:18px}
+.brart{width:96px;margin:-92px auto 10px;filter:drop-shadow(0 16px 22px #5b25b566);animation:float 4s ease-in-out infinite}
+.brcard h2{font-size:clamp(30px,4.4vw,42px);line-height:1.3;color:var(--p7);margin-bottom:16px}
+.brcard p{white-space:pre-line;margin:0 0 26px;font-family:Amiri,serif;font-size:clamp(20px,2.4vw,25px);line-height:1.85;color:var(--ink)}
+.brcard.long p{font-size:clamp(17px,1.9vw,21px);line-height:1.8}
+.brcard.lux{background:radial-gradient(120% 100% at 50% 0%,#4b2787,#1d0b3a);box-shadow:0 40px 90px #000c,0 0 0 2px #ffd978,0 0 120px #ffd97866}
+.brcard.lux p,.brcard.lux h2{background:linear-gradient(180deg,#fff4cc,#e6bf63 55%,#b8862b);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-weight:700}
+.brcard.lux::before,.brcard.lux::after{background:linear-gradient(90deg,transparent,#ffd978,transparent)}
+.brcard h2[hidden]+p{font-size:clamp(23px,2.8vw,30px);font-weight:700;color:var(--p7);margin-top:6px}
+</style>
+<div class="overlay" id="brOv" role="dialog" aria-modal="true" aria-labelledby="brTitle">
+  <div class="rays"></div>
+  <div class="brcard">
+    <svg class="brart" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="brG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c4"/><stop offset=".5" stop-color="#d6b061"/><stop offset="1" stop-color="#8a6622"/></linearGradient></defs><circle cx="60" cy="60" r="56" fill="url(#brG)"/><circle cx="60" cy="60" r="47" fill="#2a1150"/><g stroke="#2a1150" stroke-width="1.5" stroke-linejoin="round"><path d="M42 70l18-9 18 9-18 9z" fill="#fff4cc"/><path d="M42 70v14l18 9V79z" fill="#d6b061"/><path d="M78 70v14l-18 9V79z" fill="#a77d33"/><path d="M42 50l18-9 18 9-18 9z" fill="#e9d8ff"/><path d="M42 50v12l18 9V59z" fill="#9d63f0"/><path d="M78 50v12l-18 9V59z" fill="#5b2ea6"/></g><path d="M60 22l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff4cc"/></svg>
+    <h2 id="brTitle"></h2>
+    <p id="brText"></p>
+    <button class="btn" id="brBtn">متابعة</button>
+  </div>
+</div>
+
+<!-- ================= اكتساب جوهرة ================= -->
+<style>
+#gemFx{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:radial-gradient(circle,#2a115099,#0c041800 70%);pointer-events:none}
+#gemFx.on{display:grid}
+#gemFx.fly{background:none;transition:background .3s}
+.gfx-in{position:relative;display:grid;justify-items:center;gap:6px;animation:gin .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes gin{from{transform:scale(.2);opacity:0}}
+.gart.big{width:min(170px,40vw);height:min(170px,40vw);filter:drop-shadow(0 0 24px #ffd978) drop-shadow(0 0 60px #d6b06188);animation:float 1.6s ease-in-out infinite}
+.gfx-in b{font-family:Amiri,serif;font-size:clamp(30px,5vw,44px);color:#fff4cc;text-shadow:0 0 18px #ffd978,0 3px 8px #000a;transition:opacity .2s}
+.gfx-in small{color:#efe6fb;font-size:15px;transition:opacity .2s}
+.gsp{position:absolute;left:50%;top:38%;width:8px;height:8px;border-radius:50%;background:#ffd978;box-shadow:0 0 10px #ffd978;animation:gspark .9s ease-out forwards}
+@keyframes gspark{from{transform:translate(-50%,-50%) rotate(var(--a)) translateX(0);opacity:1}to{transform:translate(-50%,-50%) rotate(var(--a)) translateX(var(--d));opacity:0}}
+.fingems{display:grid;gap:10px;margin-top:4px}
+.fingems .lbl{color:#e3d7f7}.fingems .lbl b{color:var(--g2);font-size:20px}
+.fingems>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.fg{display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:12px;background:#ffffff0d;opacity:.35;filter:grayscale(1)}
+.fg.has{opacity:1;filter:none;background:#ffffff16;box-shadow:inset 0 0 0 1px #d6b06166}
+.fg .gart{width:42px;height:42px}.fg i{font-style:normal;font-size:11.5px;color:#efe6fb;text-align:center;line-height:1.3}
+.medalsrow{display:block}
+</style>
+<div id="gemFx" aria-live="polite"></div>
+
+<!-- ================= مشهد «أنتِ نور الطريق» ================= -->
+<style>
+#finaleOv{position:fixed;inset:0;z-index:75;display:none;background:#140726}
+#finaleOv.on{display:block;animation:rise .8s}
+#finaleHost{position:absolute;inset:0;transition:opacity .6s}
+#finaleHost.out{opacity:0}
+#finaleHost canvas{display:block}
+.fincap{position:absolute;inset:auto 0 0;padding:28px 20px calc(30px + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(0deg,#140726ee,#14072600);pointer-events:none}
+.fincap h2{font-size:clamp(28px,4.6vw,52px);animation:rise 1.4s .6s both}
+.fincap p{margin:8px 0 0;color:#efe6fb;font-family:Amiri,serif;font-size:clamp(17px,2vw,22px);animation:rise 1.4s 1.4s both}
+#finSkip{position:absolute;top:16px;inset-inline-end:16px;z-index:2}
+</style>
+<div id="finaleOv" role="dialog" aria-modal="true" aria-label="مشهد أنتِ نور الطريق">
+  <div id="finaleHost"></div>
+  <div class="fincap"><h2 class="goldtxt">أنتِ نور الطريق</h2><p>يسير بثقة… لأنكِ أضأتِ له الطريق</p></div>
+  <button class="btn ghost" id="finSkip">متابعة</button>
+</div>
+
+<!-- ================= نافذة الوسام ================= -->
+<style>
+.overlay{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:20px;background:radial-gradient(circle,#2b1150ee,#0c0418f5)}
+.overlay.on{display:grid;animation:rise .5s}
+.medalbox{text-align:center;max-width:460px}
+.medal3d{width:min(260px,64vw);margin:0 auto 8px;perspective:900px}
+.medal3d svg{width:100%;animation:coin 2.4s cubic-bezier(.2,.8,.2,1) both;filter:drop-shadow(0 30px 40px #000a)}
+@keyframes coin{0%{transform:rotateY(-540deg) scale(.3);opacity:0}70%{transform:rotateY(20deg) scale(1.05);opacity:1}100%{transform:none}}
+.medalbox h2{font-size:clamp(30px,5vw,42px);margin:8px 0}
+.medalbox p{color:#e3d7f7;margin:0 0 24px}
+.rays{position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 42%,#d6b06114 0 6deg,transparent 6deg 18deg);animation:spin 40s linear infinite;mask:radial-gradient(circle at 50% 42%,#000 10%,transparent 55%)}
+</style>
+<div class="overlay" id="medalOv" role="dialog" aria-modal="true" aria-labelledby="medalTitle">
+  <div class="rays"></div>
+  <div class="medalbox" style="position:relative">
+    <div class="medal3d" id="medalArt"></div>
+    <h2 class="goldtxt" id="medalTitle">وسام ذهبي</h2>
+    <p id="medalTxt"></p>
+    <button class="btn" id="medalBtn">العودة إلى البوابات</button>
+  </div>
+</div>
+
+<!-- ================= نافذة عامة ================= -->
+<style>
+.dlg{background:var(--card);color:var(--ink);border-radius:24px;padding:28px;max-width:440px;width:100%;text-align:center;box-shadow:0 40px 80px #000a}
+.dlg h3{font-size:26px;margin-bottom:8px;color:var(--p7)}
+.dlg p{margin:0 0 20px;color:var(--mut)}
+.dlg .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.dlg .btn.ghost{color:var(--p6);border-color:#cdb9ee}
+.dlg img{max-width:100%;border-radius:12px;box-shadow:0 10px 30px #0003;margin-bottom:16px}
+</style>
+<div class="overlay" id="dlgOv" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+
+<!-- ================= شاشة الإنجاز النهائي ================= -->
+<style>
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
+.fin-head{text-align:center;margin-bottom:30px}
+.fin-head h2{font-size:clamp(36px,5.5vw,60px)}
+.fin-head p{color:#e3d7f7;font-size:18px;margin:8px 0 0}
+.fin-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:stretch;margin-bottom:34px}
+.panel{border-radius:26px;padding:26px;background:linear-gradient(160deg,#ffffff16,#ffffff06);border:1px solid #d6b06155;box-shadow:0 30px 60px #0005}
+.scorebox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.ring{width:210px;height:210px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:grid;place-content:center;direction:ltr}
+.ring .val b{font-family:Amiri,serif;font-size:64px;line-height:1;color:var(--g2)}
+.ring .val span{font-size:18px;color:#d9cbef}
+.timebig{font-size:30px;font-weight:700;color:var(--g2);direction:ltr;font-variant-numeric:tabular-nums}
+.lbl{color:#cbbbe6;font-size:14px}
+.chres{display:grid;gap:16px}
+.chres h3{font-size:26px;margin-bottom:4px;color:var(--g2)}
+.cr{display:grid;grid-template-columns:110px minmax(0,1fr) 64px;align-items:center;gap:12px}
+.cr .nm{font-weight:600}
+.cr .bar{height:14px;border-radius:9px;background:#ffffff1a;overflow:hidden}
+.cr .bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--g3),var(--g2));width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.cr b{direction:ltr;text-align:end;font-variant-numeric:tabular-nums;color:var(--g2)}
+.medalsrow{display:flex;gap:10px;margin-top:6px}
+.medalsrow svg{width:54px}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:22px 0 8px}
+.small{text-align:center;color:#b9a8d6;font-size:13px}
+@media(max-width:860px){.fin-grid{grid-template-columns:1fr}}
+</style>
+<section class="screen" id="s-final">
+  <div class="fin-head">
+    <h2 class="goldtxt" id="finTitle">مبارك الإنجاز</h2>
+    <p>أتممتِ التحديات الخمسة بفكرٍ مبدع وروحٍ ريادية.</p>
+  </div>
+  <div class="fin-grid">
+    <div class="panel scorebox">
+      <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff1f" stroke-width="10"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="url(#ringG)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset 1.8s cubic-bezier(.2,.8,.2,1)"/><defs><linearGradient id="ringG"><stop offset="0" stop-color="#9a742e"/><stop offset="1" stop-color="#f6e3a8"/></linearGradient></defs></svg>
+        <div class="val"><b id="finScore">0</b><span id="finTotal">/ 30</span></div></div>
+      <div class="lbl">العلامة النهائية</div>
+      <div class="timebig" id="finTime">00:00</div>
+      <div class="lbl">الوقت المستغرق</div>
+    </div>
+    <div class="panel chres">
+      <h3>نتيجة كل تحدٍّ</h3>
+      <div id="finCh"></div>
+      <div class="medalsrow" id="finMedals"></div>
+    </div>
+  </div>
+</section>
+
+<!-- الشهادة (جزء من شاشة الإنجاز) -->
+<style>
+.certwrap{max-width:1000px;margin:0 auto}
+.cert{position:relative;aspect-ratio:1.414;container-type:inline-size;background:radial-gradient(circle at 50% 40%,#fffefb,#fbf5e8);color:var(--ink);border-radius:6px;box-shadow:0 40px 90px #000a;overflow:hidden;text-align:center}
+.cert .frame{position:absolute;inset:2.2cqw;border:.5cqw solid #c9a24f;outline:.15cqw solid #c9a24f;outline-offset:-1.3cqw}
+.cert .corner{position:absolute;width:11cqw;height:11cqw}
+.cert .corner.tl{top:1.2cqw;left:1.2cqw}.cert .corner.tr{top:1.2cqw;right:1.2cqw;transform:scaleX(-1)}.cert .corner.bl{bottom:1.2cqw;left:1.2cqw;transform:scaleY(-1)}.cert .corner.br{bottom:1.2cqw;right:1.2cqw;transform:scale(-1)}
+.cert .corner{z-index:1}
+.cert .band{position:absolute;inset:auto 0 0;height:3cqw;background:linear-gradient(90deg,#33195c,#6a3dbd,#33195c)}
+.cert .body{position:absolute;inset:6cqw 9cqw 7cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1cqw}
+.cert .seal{width:9cqw}
+.cert h2{font-size:5.6cqw;color:#8a6622;background:linear-gradient(180deg,#c9a24f,#8a6622);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cert .to{font-size:1.9cqw;color:var(--mut);margin:0}
+.cert .nm{font-family:Amiri,serif;font-weight:700;font-size:5cqw;color:var(--p7);line-height:1.2;border-bottom:.2cqw solid #d6b061;padding:0 4cqw .4cqw}
+.cert .kid{font-size:1.65cqw;color:var(--mut);margin:0}
+.cert .txt{font-family:Amiri,serif;font-size:2.05cqw;line-height:1.75;max-width:72cqw;margin:.4cqw 0}
+.cert .slog{font-family:Amiri,serif;font-weight:700;font-size:2.6cqw;color:var(--p6);margin:0}
+.cert .meta{display:flex;justify-content:space-between;width:100%;font-size:1.5cqw;color:var(--mut);margin-top:1cqw}
+.cert .meta b{display:block;color:var(--ink);font-size:1.7cqw}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  body{background:#fff!important}
+  body *{visibility:hidden}
+  .cert,.cert *{visibility:visible}
+  .cert{position:fixed;inset:0;width:100vw;height:auto;box-shadow:none;border-radius:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<section class="screen" id="s-cert" style="padding-top:0">
+  <div class="certwrap">
+    <div class="cert" id="cert">
+      <div class="frame"></div>
+      <svg class="corner tl" viewBox="0 0 100 100" aria-hidden="true"><path d="M4 60V4h56" fill="none" stroke="#c9a24f" stroke-width="3"/><path d="M14 46c0-18 14-32 32-32M14 30c8 0 16-8 16-16" fill="none" stroke="#c9a24f" stroke-width="2"/><circle cx="14" cy="14" r="6" fill="#6a3dbd"/><circle cx="14" cy="14" r="2.5" fill="#f6e3a8"/></svg>
+      <svg class="corner tr" viewBox="0 0 100 100" aria-hidden="true"><path d="M4 60V4h56" fill="none" stroke="#c9a24f" stroke-width="3"/><path d="M14 46c0-18 14-32 32-32M14 30c8 0 16-8 16-16" fill="none" stroke="#c9a24f" stroke-width="2"/><circle cx="14" cy="14" r="6" fill="#6a3dbd"/><circle cx="14" cy="14" r="2.5" fill="#f6e3a8"/></svg>
+      <svg class="corner bl" viewBox="0 0 100 100" aria-hidden="true"><path d="M4 60V4h56" fill="none" stroke="#c9a24f" stroke-width="3"/><path d="M14 46c0-18 14-32 32-32M14 30c8 0 16-8 16-16" fill="none" stroke="#c9a24f" stroke-width="2"/><circle cx="14" cy="14" r="6" fill="#6a3dbd"/><circle cx="14" cy="14" r="2.5" fill="#f6e3a8"/></svg>
+      <svg class="corner br" viewBox="0 0 100 100" aria-hidden="true"><path d="M4 60V4h56" fill="none" stroke="#c9a24f" stroke-width="3"/><path d="M14 46c0-18 14-32 32-32M14 30c8 0 16-8 16-16" fill="none" stroke="#c9a24f" stroke-width="2"/><circle cx="14" cy="14" r="6" fill="#6a3dbd"/><circle cx="14" cy="14" r="2.5" fill="#f6e3a8"/></svg>
+      <div class="band"></div>
+      <div class="body">
+        <svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c4"/><stop offset=".5" stop-color="#c9a24f"/><stop offset="1" stop-color="#8a6622"/></linearGradient></defs><path d="M50 3l8 9 12-3 3 12 12 3-3 12 9 8-9 8 3 12-12 3-3 12-12-3-8 9-8-9-12 3-3-12-12-3 3-12-9-8 9-8-3-12 12-3 3-12 12 3z" fill="url(#sg)"/><circle cx="50" cy="50" r="27" fill="#4b2787"/><path d="M50 32l5 11 12 1.5-9 8 2.5 12L50 59l-10.5 5.5 2.5-12-9-8 12-1.5z" fill="#f6e3a8"/></svg>
+        <h2>شهادة تميّز وإبداع</h2>
+        <p class="to">تُمنح للأمّ الريادية</p>
+        <div class="nm" id="cName">—</div>
+        <p class="kid" id="cKid"></p>
+        <p class="txt">تقديرًا لفكركِ المبدع، وروحكِ الريادية، وتميّزكِ في خوض تحديات البرمجة والتفكير والريادة، نحتفي اليوم بإنجازكِ، ونؤمن بأن أثر الأم الملهمة يمتد ليصنع جيلًا مبدعًا قادرًا على صناعة المستقبل.</p>
+        <p class="slog">بفكركِ تُلهمين… وبإبداعكِ تصنعين الأثر.</p>
+        <div class="meta"><span>التاريخ<b id="cDate">—</b></span><span>مسابقة<b>أمٌّ ريادية – بفكري أصنع أثري</b></span><span>الجهة<b id="cSchool">—</b></span></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="printBtn">طباعة الشهادة / حفظ PDF</button>
+      <button class="btn ghost" id="imgBtn">حفظ الشهادة كصورة</button>
+      <button class="btn ghost" id="newBtn">مشاركة جديدة على هذا الجهاز</button>
+    </div>
+    <p class="small" id="syncNote"></p>
+  </div>
+</section>
+
+<!-- ================= لوحة المعلمة ================= -->
+<style>
+.tpanel{max-width:1000px;margin:auto}
+.tpanel h2{font-size:40px;margin-bottom:6px}
+.tpanel .pin{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.tpanel .pin input{height:52px;border-radius:14px;border:1.5px solid #ffffff2a;padding:0 16px;background:#fffdf8;color:var(--ink);width:200px;direction:ltr;text-align:center}
+.tbl{width:100%;border-collapse:collapse;background:var(--card);color:var(--ink);border-radius:18px;overflow:hidden}
+.tbl th{background:var(--p7);color:var(--g2);font-weight:600;padding:12px;text-align:start;font-size:14px}
+.tbl td{padding:12px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tbl tr:nth-child(2) td:first-child,.tbl tr:nth-child(3) td:first-child,.tbl tr:nth-child(4) td:first-child{font-weight:700;color:#8a6622}
+.tsrc{color:#cbbbe6;font-size:14px;margin:8px 0 14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack tr+tr{border-top:1px solid var(--line)}}
+</style>
+<section class="screen" id="s-teacher">
+  <div class="tpanel">
+    <h2 class="goldtxt">لوحة المعلمة</h2>
+    <p style="color:#ddd0f3;margin:0">ترتيب المشاركات حسب العلامة الأعلى، ثم الوقت الأقل.</p>
+    <form class="pin" id="pinForm"><input id="pinIn" type="password" inputmode="numeric" placeholder="رمز الدخول" aria-label="رمز الدخول"><button class="btn">عرض النتائج</button><a class="btn ghost" href="#">العودة للمسابقة</a></form>
+    <div id="tOut"></div>
+  </div>
+</section>
+
+<canvas id="confetti"></canvas>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="config.js"></script>
+<script src="questions.js"></script>
+<script src="engine.js"></script>
+<script src="game3d.js"></script>
+<script src="cubes.js"></script>
+<script src="games.js"></script>
+<script src="finale.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
