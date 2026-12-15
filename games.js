@@ -191,14 +191,16 @@
       const cards = shuffle(lv.gems.flatMap((g, k) => [k, k]));
       const total = lv.gems.length, LIMIT = (lv.timeLimit || 180) * 1000, PREVIEW = (lv.preview || 10) * 1000;
       let open = [], done = new Set(), moves = 0, lock = true, alive = true, ended = false;
-      const face = g => g.img
-        ? `<img src="${esc(g.img)}" alt="" draggable="false" onerror="this.parentNode.classList.add('noimg');this.remove()"><b>${esc(g.name)}</b>`
-        : g.icon ? `<svg viewBox="0 0 64 64">${ICONS[g.icon] || ICONS.star}</svg><b>${esc(g.name)}</b>` : `<b>${esc(g.name)}</b>`;
+      // الاسم بخط عريض في الأعلى، وتحته مباشرة صورة الجوهرة الأصلية (أو جوهرة مرسومة مؤقتة بلونها إن لم تُضف الصورة بعد)
+      const GEMSVG = '<svg viewBox="11 8 38 46" aria-hidden="true"><path d="M14 22h32l-16 30z" fill="var(--gc)"/><path d="M19 10h22l5 12H14z" fill="var(--gc)" opacity=".7"/><path d="M14 22h32M24 10l6 12 6-12M30 52l-6-30M30 52l6-30" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" fill="none"/><path d="M21 13l5 7" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg>';
+      const face = g => `<b>${esc(g.name)}</b><span class="mgem" style="--gc:${esc(g.color || '#9d63f0')}">` +
+        (g.img ? `<img src="${esc(g.img)}" alt="" draggable="false" onerror="this.parentNode.classList.add('noimg');this.remove()">` : '') +
+        (g.icon ? `<svg viewBox="0 0 64 64">${ICONS[g.icon] || ICONS.star}</svg>` : GEMSVG) + '</span>';
       el.innerHTML = `<div class="mbar"><span class="mclock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b class="mleft">3:00</b></span>
           <span class="mmsg">احفظي مواقع الجواهر…</span><span class="mpairs">الأزواج: <b>0</b> من ${total}</span></div>
         <div class="mem mem-g" style="--n:${cards.length}">${cards.map((k, i) => `<button class="mcard flip" data-i="${i}" aria-label="${esc(lv.gems[k].name)}" disabled><span class="mi">
         <span class="mf mback"><svg viewBox="0 0 64 64"><path d="M32 10l6 14 15 2-11 10 3 15-13-7-13 7 3-15-11-10 15-2z"/></svg></span>
-        <span class="mf mfront ${lv.gems[k].img ? '' : 'noimg'}">${face(lv.gems[k])}</span></span></button>`).join('')}</div>`;
+        <span class="mf mfront">${face(lv.gems[k])}</span></span></button>`).join('')}</div>`;
       const btns = [...el.querySelectorAll('.mcard')], left = el.querySelector('.mleft'), msg = el.querySelector('.mmsg');
       // اختيار عدد الأعمدة الذي يعطي أكبر بطاقة ممكنة، بحيث تظهر البطاقات كلها في شاشة واحدة
       const grid = el.querySelector('.mem-g');
@@ -207,7 +209,7 @@
         const phone = window.innerWidth < 600, H = Math.max(260, window.innerHeight - top - (phone ? 80 : 96)), gap = phone ? 7 : 10, n = cards.length;
         let best = null;
         for (const c of [4, 5, 6, 7, 10]) {
-          const r = Math.ceil(n / c), w = Math.min((W - gap * (c - 1)) / c, ((H - gap * (r - 1)) / r) / 1.19);
+          const r = Math.ceil(n / c), w = Math.min((W - gap * (c - 1)) / c, ((H - gap * (r - 1)) / r) / 1.22);
           if (!best || w > best.w) best = { c, w };
         }
         if (phone) best = { c: 4, w: (W - gap * 3) / 4 };   // على الهاتف: 4 أعمدة ويُسمح بالتمرير

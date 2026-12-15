@@ -128,3 +128,62 @@ body:not(.night) .cert{box-shadow:0 30px 70px #4b238733}
 body:not(.night) .tpanel p,body:not(.night) .tsrc{color:var(--mutL)!important}
 body:not(.night) .tpanel .pin input{border-color:#e2d4f6}
 body:not(.night) .emblem ellipse[cy="470"]{fill:#4b2387;opacity:.14}
+
+
+/* =========================================================
+   خط Cairo وتكبير النصوص في المسابقة كاملة (كل التحديات)
+   ========================================================= */
+body,button,input,select,h1,h2,h3,.serif,.brand,.welcome,.reg .sub,.brcard p,.brcard h2,.gemcard blockquote,.gemcard h3,.fincap p,.gfx-in b,.ring .val b,.score .srd,.medalbox h2,.dlg h3,.fin-head h2,.chres h3{font-family:Cairo,"IBM Plex Sans Arabic",Tahoma,sans-serif}
+body{line-height:1.75}
+/* نص السؤال */
+.qtext{font-size:clamp(23px,2.25vw,32px);font-weight:800;line-height:1.65;margin-bottom:26px}
+/* خيارات الإجابة: بطاقات أوسع في عمود واحد، دون قصّ النص */
+.qwrap{max-width:1040px}
+.opts{grid-template-columns:1fr;gap:14px}
+.opt{min-height:72px;padding:16px 20px;font-size:clamp(19px,1.7vw,24px);font-weight:700;line-height:1.6;white-space:normal;overflow-wrap:anywhere}
+.opt .lt{width:44px;height:44px;font-size:20px}
+.qtags .qtag{font-size:15px;padding:5px 14px}
+.qfoot .note{font-size:16px}
+/* تعليمات الألعاب والعناوين الفرعية */
+.cmission{font-size:clamp(17px,1.45vw,22px);font-weight:600;line-height:1.7}
+.mtitle{font-size:clamp(16px,1.3vw,20px);font-weight:700}
+.hubhead p{font-size:clamp(17px,1.4vw,20px)}
+.chint{font-size:16px}
+/* الرسائل التربوية والانتقالية */
+.brcard{max-width:760px}
+.brcard p{font-size:clamp(20px,2.1vw,27px);line-height:1.9;font-weight:600}
+.brcard.long p{font-size:clamp(18px,1.75vw,23px);line-height:1.9}
+.brcard h2{font-size:clamp(28px,3.4vw,42px);font-weight:800}
+.brcard h2[hidden]+p{font-size:clamp(22px,2.5vw,30px);font-weight:800}
+.gemcard blockquote{font-size:clamp(20px,2vw,24px);font-weight:700}
+.welcome{font-size:clamp(17px,1.4vw,20px)}
+/* مواقف أسرار الريادة */
+.ddit .wstxt,.wsit .wstxt{font-size:clamp(16px,1.3vw,20px);font-weight:700;line-height:1.55}
+.ddw{font-size:clamp(16px,1.3vw,19px)}
+.ddit.done .ddslot b{font-size:clamp(16px,1.3vw,19px)}
+.ddslot{font-size:14px}
+
+/* ألوان النصوص بالبنفسجي الداكن على الخلفيات الفاتحة */
+body:not(.night) .qtext,body:not(.night) .opt,body:not(.night) .ddit .wstxt,body:not(.night) .wsit .wstxt,body:not(.night) .brcard:not(.lux) p{color:#2a1250}
+body:not(.night) .cmission,body:not(.night) .hubhead p{color:#3d1f6e}
+body:not(.night) .mtitle{color:#3d1f6e}
+
+/* =========================================================
+   بطاقات «ذاكرة من ذهب»: الاسم في الأعلى، وتحته الجوهرة الكبيرة
+   ========================================================= */
+.mem-g .mcard{aspect-ratio:1/1.22}
+.mem-g .mfront{display:grid;grid-template-rows:auto minmax(0,1fr);align-items:center;justify-items:center;gap:2px;padding:8px 6px 10px;background:radial-gradient(circle at 50% 70%,#fffdf6,#f6effd 75%);border:3px solid #d6b061;box-shadow:inset 0 0 0 2px #fff,0 10px 20px #4b238733}
+.mem-g .mfront b{order:0;font-family:Cairo,sans-serif;font-weight:900;font-size:clamp(14px,calc(var(--cw,100px) * .15),24px);line-height:1.25;color:#2a1250;text-align:center;padding:0 2px}
+.mem-g .mgem{position:relative;display:block;width:86%;height:100%;min-height:0}
+.mem-g .mgem img,.mem-g .mgem svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.mem-g .mgem svg{display:none}
+.mem-g .mgem.noimg svg,.mem-g .mgem:not(:has(img)) svg{display:block}
+.mem-g .mgem img,.mem-g .mgem svg{filter:drop-shadow(0 6px 8px #4b238744)}
+.mem-g .mfront.noimg{grid-template-rows:auto minmax(0,1fr)}
+/* عند المطابقة: إضاءة ذهبية جميلة للجوهرتين */
+.mem-g .mcard.got .mfront{border-color:#f0c860;box-shadow:0 0 0 3px #ffd978,0 0 30px 6px #ffd978aa,inset 0 0 22px #ffe7a6}
+.mem-g .mcard.got .mgem{animation:gemglow 2.4s ease-in-out infinite}
+.mem-g .mcard.got .mgem img,.mem-g .mcard.got .mgem svg{filter:drop-shadow(0 0 10px #ffd978) drop-shadow(0 0 22px #f0b540)}
+@keyframes gemglow{50%{transform:scale(1.06)}}
+/* على الشاشات العريضة: الخيارات في عمودين لتبقى الصفحة ضمن الشاشة */
+@media (min-width:1100px){.opts{grid-template-columns:1fr 1fr}.opt{min-height:84px}}
