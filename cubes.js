@@ -184,22 +184,80 @@
     return { x, z, cube: { id: u.id, x: u.x, z: u.z, y: u.y }, side: !(ay >= ax && ay >= azz) };
   }
   function bindPointer(v) {
-    const c = v.renderer.domElement; let down = null, drag = false;
-    c.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, a: v.az ?? az, e: v.el ?? el }; drag = false; c.setPointerCapture(e.pointerId); });
+    const c = v.renderer.domElement; let down = null, drag = false, grab = null;
+    c.addEventListener('pointerdown', e => {
+      if (down) return;   // إصبع ثانٍ: نتجاهله
+      down = { x: e.clientX, y: e.clientY, a: v.az ?? az, e: v.el ?? el }; drag = false; grab = null;
+      // الضغط على مكعب في مساحة البناء ثم السحب = نقله إلى مكان جديد (سحب وإفلات)
+      if (v.interactive && tool !== 'remove') { const h = pick(v, e); if (h && h.cube) grab = h.cube; }
+      c.setPointerCapture(e.pointerId);
+    });
     c.addEventListener('pointermove', e => {
       if (down) {
         const dx = e.clientX - down.x, dy = e.clientY - down.y;
-        if (!drag && Math.hypot(dx, dy) > 7) { drag = true; ghost(null); }
-        if (drag) setAngles(v, down.a - dx * .0095, down.e + dy * .006);
+        if (!drag && Math.hypot(dx, dy) > (e.pointerType === 'mouse' ? 7 : 12)) {
+          drag = true; ghost(null);
+          if (grab) { held = grab; syncBuild(); snd('pick'); }
+        }
+        if (drag && grab) dragPreview(v, e);
+        else if (drag) setAngles(v, down.a - dx * .0095, down.e + dy * .006);
       } else if (v.interactive && e.pointerType === 'mouse') hover(v, e);
     });
     const up = e => {
-      if (down && !drag && v.interactive) tap(v, e);
-      down = null;
+      if (down && drag && grab) dropHeld(v, e);
+      else if (down && !drag && v.interactive) tap(v, e);
+      down = null; grab = null; drag = false;
     };
     c.addEventListener('pointerup', up);
-    c.addEventListener('pointercancel', () => { down = null; });
+    c.addEventListener('pointercancel', () => { if (grab && drag) { held = null; ghost(null); syncBuild(); } down = null; grab = null; drag = false; });
     c.addEventListener('pointerleave', () => { if (!down) ghost(null); });
+  }
+  // هدف الإفلات لمكعب محمول
+  function dropTarget(h) {
+    if (!h || !held) return null;
+    let tx = h.x, tz = h.z;
+    if (h.cube && !h.side) { tx = h.cube.x; tz = h.cube.z; }
+    if (h.cube && h.cube.id === held.id) return null;
+    if (!inGrid(tx, tz) || (tx === held.x && tz === held.z) || height(tx, tz) >= MAXH) return null;
+    return { x: tx, z: tz };
+  }
+  function dragPreview(v, e) {
+    const t = dropTarget(pick(v, e));
+    if (!t) return ghost(null);
+    const cc = build[key(held.x, held.z)]?.find(c => c.id === held.id)?.c;
+    ghost({ x: t.x, z: t.z, y: height(t.x, t.z), c: cc });
+  }
+  function dropHeld(v, e) {
+    const t = dropTarget(pick(v, e));
+    ghost(null);
+    if (!t) { held = null; syncBuild(); return; }
+    remember();
+    const cb = removeCube(held.id);
+    (build[key(t.x, t.z)] = build[key(t.x, t.z)] || []).push(cb);
+    held = null; snd('place'); changed();
+  }
+  // سحب مكعب جديد من الصينية وإفلاته على مساحة البناء
+  function addTarget(cx, cy, c) {
+    const v = views[1]; if (!v) return null;
+    const r = v.renderer.domElement.getBoundingClientRect();
+    if (cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) return null;
+    const h = pick(v, { clientX: cx, clientY: cy });
+    if (!h || !inGrid(h.x, h.z) || height(h.x, h.z) >= MAXH || (inventory()[c] || 0) <= 0) return null;
+    return h;
+  }
+  function previewAt(cx, cy, c) {
+    const h = addTarget(cx, cy, c);
+    ghost(h ? { x: h.x, z: h.z, y: height(h.x, h.z), c } : null);
+    return !!h;
+  }
+  function dropAt(cx, cy, c) {
+    const h = addTarget(cx, cy, c);
+    ghost(null);
+    if (!h) return false;
+    remember();
+    (build[key(h.x, h.z)] = build[key(h.x, h.z)] || []).push({ id: ++uid, c });
+    snd('place'); changed();
+    return true;
   }
   function tap(v, e) {
     const h = pick(v, e);
@@ -324,7 +382,7 @@
   function unmount() { if (raf) cancelAnimationFrame(raf); raf = 0; views.forEach(v => v.ro.unobserve(v.host)); }
 
   window.CubeGame = {
-    COLORS, mount, load, check, celebrate, shake, unmount, validate, inventory, needed,
+    COLORS, mount, load, check, previewAt, dropAt, celebrate, shake, unmount, validate, inventory, needed,
     available: () => !!T,
     setTool(t) { tool = t; held = null; ghost(null); syncBuild(); },
     setColor(c) { color = c; if (tool !== 'add') { tool = 'add'; held = null; syncBuild(); } },

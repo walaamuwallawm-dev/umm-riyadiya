@@ -357,8 +357,16 @@ function renderTray() {
 }
 function setTool(t) {
   document.querySelectorAll('.tool[data-tool]').forEach(b => { b.classList.toggle('on', b.dataset.tool === t); b.setAttribute('aria-checked', b.dataset.tool === t); });
-  $('#cBuildHelp').textContent = t === 'add' ? 'اختاري لونًا ثم اضغطي على خانة أو فوق مكعب • اسحبي للتدوير' : t === 'move' ? 'اضغطي على مكعب ثم على مكانه الجديد • اسحبي للتدوير' : 'اضغطي على المكعب لإزالته • اسحبي للتدوير';
+  $('#cBuildHelp').textContent = t === 'add' ? 'اسحبي مكعبًا وأفلتيه هنا، أو اختاري لونًا واضغطي على خانة • اسحبي مكعبًا لنقله • اسحبي الفراغ للتدوير' : t === 'move' ? 'اسحبي المكعب إلى مكانه الجديد • اسحبي الفراغ للتدوير' : 'اضغطي على المكعب لإزالته • اسحبي للتدوير';
 }
+// على الجوال: الصينية تظهر داخل مساحة البناء نفسها حتى يكون السحب قصيرًا وسهلًا
+const phoneMQ = matchMedia('(max-width:700px)');
+function placeTray() {
+  const tray = $('#cTray');
+  if (phoneMQ.matches) { if (tray.parentNode !== $('#cBuild')) $('#cBuild').appendChild(tray); tray.classList.add('inbox'); }
+  else if (tray.classList.contains('inbox')) { $('#cTrayHome').appendChild(tray); tray.classList.remove('inbox'); }
+}
+phoneMQ.addEventListener ? phoneMQ.addEventListener('change', placeTray) : phoneMQ.addListener(placeTray);
 function renderCubes() {
   const ch = chById(S.current);
   if (!ch) return renderHub();
@@ -380,6 +388,7 @@ function renderCubes() {
   $('#cTime').textContent = fmtTime(Date.now() - S.games[lv.id].start);
   $('#cCheck').disabled = false; $('#cSkip').disabled = false;
   setTool('add');
+  placeTray();
   show('cubes');
   requestAnimationFrame(() => {
     if (cubesOk === null || cubesOk) cubesOk = !!(window.CubeGame && CubeGame.available() && CubeGame.mount($('#cModel'), $('#cBuild'), {
@@ -395,7 +404,43 @@ function renderCubes() {
     renderTray();
   });
 }
+/* سحب مكعب من الصينية وإفلاته على مساحة البناء (يعمل باللمس والفأرة) */
+let trayDrag = null, trayJustDragged = false;
+$('#cTray').addEventListener('pointerdown', e => {
+  const b = e.target.closest('.chipc'); if (!b || b.classList.contains('empty') || !window.CubeGame || e.button > 0) return;
+  trayDrag = { b, c: b.dataset.c, x: e.clientX, y: e.clientY, id: e.pointerId, fly: null };
+  try { b.setPointerCapture(e.pointerId); } catch (err) {}
+});
+$('#cTray').addEventListener('pointermove', e => {
+  const d = trayDrag; if (!d || e.pointerId !== d.id) return;
+  if (!d.fly) {
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
+    const hex = (CubeGame.COLORS[d.c] || { hex: '#888' }).hex;
+    d.fly = document.createElement('div'); d.fly.className = 'cubefly'; d.fly.innerHTML = cubeIcon(hex);
+    document.body.appendChild(d.fly); d.b.classList.add('dragging');
+    cubeColor = d.c; CubeGame.setColor(cubeColor); setTool('add'); renderTray(); SND.tap();
+  }
+  e.preventDefault();
+  d.fly.style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
+  const ok = CubeGame.previewAt(e.clientX, e.clientY - 26, d.c);   // نرفع نقطة الإفلات قليلًا فوق الإصبع ليظهر المكعب الشفاف
+  d.fly.classList.toggle('ok', ok);
+  $('#cBuild').classList.toggle('dropon', ok);
+});
+const trayEnd = e => {
+  const d = trayDrag; if (!d || e.pointerId !== d.id) return;
+  trayDrag = null;
+  if (!d.fly) return;
+  const placed = e.type === 'pointerup' && CubeGame.dropAt(e.clientX, e.clientY - 26, d.c);
+  if (!placed && e.type === 'pointerup') $('#cHint').textContent = 'أفلتي المكعب فوق خانة في مساحة البناء.';
+  d.fly.remove(); $('#cBuild').classList.remove('dropon');
+  trayJustDragged = true; setTimeout(() => trayJustDragged = false, 50);
+  if (!placed) CubeGame.previewAt(-1, -1, d.c);
+  renderTray();
+};
+$('#cTray').addEventListener('pointerup', trayEnd);
+$('#cTray').addEventListener('pointercancel', trayEnd);
 $('#cTray').addEventListener('click', e => {
+  if (trayJustDragged) return;
   const b = e.target.closest('.chipc'); if (!b || !window.CubeGame) return;
   cubeColor = cubeColor === b.dataset.c ? null : b.dataset.c;
   CubeGame.setColor(cubeColor); setTool('add'); renderTray(); SND.tap();
