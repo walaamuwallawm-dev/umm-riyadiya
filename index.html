@@ -572,6 +572,15 @@ body.ingame #timer{display:none!important}
 .wsdots{display:flex;gap:3px;direction:rtl}.wsdots i{width:6px;height:6px;border-radius:50%;background:#cdb9ee}
 .wsit.done{border-color:var(--fc);box-shadow:0 0 0 1px var(--fc),0 0 18px color-mix(in srgb,var(--fc) 45%,transparent),0 6px 14px #0004}
 .wsit.done .wsnum{background:var(--fc);color:#fff}
+.wsit{grid-template-columns:auto minmax(0,1fr) auto auto}
+.wshint{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:1.5px solid #e6cf92;background:linear-gradient(180deg,#fffaf0,#f8ecc9);color:#b8862b;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.wshint svg{width:18px;height:18px;fill:#e8b94a}
+.wshint:hover{transform:scale(1.1);box-shadow:0 0 12px #ffd97899}
+.wsit.done .wshint{display:none}
+.wsit.hinted .wshint{box-shadow:0 0 0 3px #ffd978,0 0 16px #ffd978;animation:pop .6s}
+.wc.hint{animation:hintblink .75s ease-in-out 3}
+@keyframes hintblink{0%,100%{}45%{background:linear-gradient(160deg,#fff4cc,#f0c860);color:#5a3d0c;box-shadow:0 0 18px 4px #ffd978,inset 0 0 0 2px #fff;transform:scale(1.08)}}
+@media(max-width:560px){.wsit{grid-template-columns:auto minmax(0,1fr) auto}.wshint{grid-row:1;grid-column:3}.wsslot{grid-column:2/4}}
 .wsit.again{animation:pop .6s}
 .wsit.done .wsslot{flex-direction:row;gap:6px;border:0;background:var(--fc);box-shadow:0 0 16px var(--fc);animation:slotin .6s cubic-bezier(.2,1.4,.4,1)}
 .wsit.done .wsslot b{color:#fff;font-size:17px;font-weight:700;text-shadow:0 1px 3px #0005}

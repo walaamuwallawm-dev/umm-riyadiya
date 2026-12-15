@@ -338,6 +338,7 @@
             <span class="mpairs">الأسرار المكتشفة: <b class="wsn">0</b> من ${items.length}</span></div>
           <ol class="wslist">${items.map((it, i) => `<li class="wsit" data-i="${i}" style="--fc:${WS_COLORS[i % WS_COLORS.length]}">
             <span class="wsnum">${i + 1}</span><span class="wstxt">${esc(it.situation)}</span>
+            <button class="wshint" data-h="${i}" aria-label="تلميح: أضيئي حروف الكلمة لحظة" title="تلميح"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a6.5 6.5 0 00-3.7 11.85c.75.53 1.2 1.38 1.2 2.3V17h5v-.35c0-.92.45-1.77 1.2-2.3A6.5 6.5 0 0012 2.5z"/><path d="M9.5 19.5h5M10.5 21.5h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
             <span class="wsslot" data-len="${count(it.word)}"><span class="wsdots">${'<i></i>'.repeat(count(it.word))}</span><small>${count(it.word)} ${count(it.word) > 10 ? 'حرفًا' : 'حروف'}</small></span></li>`).join('')}</ol>
         </div>
         <div class="wsboard"><div class="wsgrid" dir="rtl" style="--n:${C}">${grid.map((row, r) => row.map((ch, c) => `<span class="wc" data-r="${r}" data-c="${c}" style="--i:${r + c}">${esc(ch)}</span>`).join('')).join('')}</div></div>
@@ -363,6 +364,23 @@
         li.querySelector('.wsslot').innerHTML = `<b>${esc(items[i].word)}</b><svg class="wsok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`;
       };
       const pathOf = i => { const f = wsFind(grid, items[i].word)[0]; return f ? [...items[i].word].map((_, k) => [f.r + f.dr * k, f.c + f.dc * k]) : []; };
+      /* ----- التلميح: تومض حروف الكلمة بالذهبي ثم تنطفئ ----- */
+      const HINT_AFTER = (lv.autoHint || 40) * 1000;
+      let lastFind = Date.now(), flashing = false;
+      const flash = (i, auto) => {
+        if (flashing || found.includes(i) || ended) return;
+        flashing = true; lastFind = Date.now();
+        // على الهاتف: إظهار الشبكة إن لم تكن ظاهرة قبل الوميض
+        const gr = gridEl.getBoundingClientRect();
+        if (!auto && (gr.top < 0 || gr.bottom > innerHeight)) gridEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const cs = pathOf(i).map(([r, c]) => at(r, c));
+        setTimeout(() => cs.forEach((x, k) => { x.style.animationDelay = (k * 60) + 'ms'; x.classList.add('hint'); }), auto || (gr.top >= 0 && gr.bottom <= innerHeight) ? 0 : 450);
+        const li = el.querySelector(`.wsit[data-i="${i}"]`); li.classList.add('hinted');
+        api.sound('tap'); api.hintUsed && api.hintUsed(auto);
+        setTimeout(() => { cs.forEach(x => { x.classList.remove('hint'); if (!x.classList.contains('f')) x.style.animationDelay = ''; }); li.classList.remove('hinted'); flashing = false; }, 2300);
+      };
+      el.querySelector('.wslist').addEventListener('click', e => { const b = e.target.closest('.wshint'); if (b) flash(+b.dataset.h, false); });
+
       // استعادة ما اكتُشف قبل تحديث الصفحة
       found.forEach(i => { paintFound(i, pathOf(i)); fillSlot(i); });
       nEl.textContent = found.length;
@@ -409,7 +427,7 @@
           return;
         }
         showSel([]);
-        found.push(i); api.save && api.save(found.slice());
+        found.push(i); lastFind = Date.now(); api.save && api.save(found.slice());
         paintFound(i, path); burst(path, WS_COLORS[i % WS_COLORS.length]);
         fly(i, path);
       };
@@ -453,6 +471,11 @@
         const r = LIMIT - (Date.now() - t0), sec = Math.max(0, Math.ceil(r / 1000));
         left.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
         el.querySelector('.mclock').classList.toggle('low', r < 30000);
+        // تلميح تلقائي إذا طال البحث دون اكتشاف كلمة
+        if (!ended && !sel && Date.now() - lastFind > HINT_AFTER) {
+          const left = items.map((_, k) => k).filter(k => !found.includes(k));
+          if (left.length) flash(left[Math.floor(Math.random() * left.length)], true);
+        }
         if (r <= 0 && !ended) { ended = true; clearInterval(tm); sel = null; showSel([]); api.finish(found.length, items.length, 'timeout'); }
       }, 250);
       if (found.length === items.length) win();

@@ -487,6 +487,7 @@ function renderMini(ch, lv, i, n) {
     save: d => { S.drafts[lv.id] = d; save(); },
     restore: () => S.drafts[lv.id],
     finish: (found, total, why) => wsFinish(lv, found, total, why),
+    hintUsed: auto => { const g = S.games[lv.id]; g.hints = (g.hints || 0) + (auto ? 0 : 1); g.autoHints = (g.autoHints || 0) + (auto ? 1 : 0); save(); },
     hint: t => { $('#pHint').textContent = t; },
     sound: k => ({ tap: SND.tap, place: SND.pick, remove: SND.tap, turn: SND.turn, match: SND.gem, fail: SND.fail, step: SND.step })[k]?.(),
     tone: f => tone([f], { dur: .35, vol: .06, type: 'triangle' })
@@ -510,7 +511,7 @@ function wsFinish(lv, found, total, why) {
   $('#pCheck').disabled = true; $('#pSkip').disabled = true;
   const words = (S.drafts[lv.id] || []).map(i => lv.items[i].word);
   const g = endCubeLevel(found === total ? 'solved' : why === 'timeout' ? 'timeout' : 'skipped');
-  g.found = found; g.words = words; g.note = `الأسرار المكتشفة: ${found} من ${total}`; save();
+  g.found = found; g.words = words; g.note = `الأسرار المكتشفة: ${found} من ${total}` + (g.hints || g.autoHints ? ` • تلميحات: ${(g.hints || 0) + (g.autoHints || 0)}` : ''); save();
   if (found === total) { SND.win(); confetti(); } else if (why === 'timeout') SND.fail();
   // رسالة «الريادة تبدأ من البيت» تأتي بعدها كشاشة انتقالية قبل السؤالين
   setTimeout(() => renderCubes(), found === total ? 400 : 900);
