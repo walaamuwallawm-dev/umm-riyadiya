@@ -42,7 +42,7 @@ function doPost(e) {
       const games = (d.games || []).map(g => g.title + ' — ' + g.result + ' في ' + g.seconds + ' ث، تحقق ' + g.checks).join(' | ');
       sh.appendRow([d.id, new Date(), d.motherName, d.studentName, d.grade, d.section,
         d.score, d.total, chs, games,
-        d.durationSec, d.durationText, d.startedAt, d.finishedAt, JSON.stringify(d.answers || []), d.attempts || 0]);
+        d.durationSec, "'" + (d.durationText || ''), d.startedAt, d.finishedAt, JSON.stringify(d.answers || []), d.attempts || 0]);
       buildRanking_();
     }
     return out_({ ok: true });
@@ -59,7 +59,7 @@ function rows_() {
   if (sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, HEAD.length).getValues().map(r => ({
     id: r[0], motherName: r[2], studentName: r[3], grade: r[4], section: r[5],
-    score: Number(r[6]), total: Number(r[7]), durationSec: Number(r[10]), durationText: r[11], attempts: Number(r[15]) || 0
+    score: Number(r[6]), total: Number(r[7]), durationSec: Number(r[10]), durationText: mmss_(Number(r[10])), attempts: Number(r[15]) || 0
   })).sort((a, b) => (b.score - a.score) || (a.durationSec - b.durationSec) || (a.attempts - b.attempts));   // المراكز: العلامة ثم الوقت ثم المحاولات
 }
 
@@ -95,4 +95,14 @@ function buildTop5_(data) {
 
 function out_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// الوقت دائمًا بصيغة دقائق:ثواني (حتى لا يحوّله Google Sheets إلى ساعة)
+function mmss_(sec) { sec = Math.max(0, Math.round(sec || 0)); return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }
+
+// حذف المشاركات التجريبية (معرّفها يبدأ بـ test-)
+function removeTests() {
+  const sh = sheet_(RESULTS, HEAD);
+  for (let i = sh.getLastRow(); i >= 2; i--) if (String(sh.getRange(i, 1).getValue()).indexOf('test-') === 0) sh.deleteRow(i);
+  buildRanking_();
 }
