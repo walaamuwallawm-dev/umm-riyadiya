@@ -409,16 +409,18 @@ let trayDrag = null, trayJustDragged = false;
 $('#cTray').addEventListener('pointerdown', e => {
   const b = e.target.closest('.chipc'); if (!b || b.classList.contains('empty') || !window.CubeGame || e.button > 0) return;
   trayDrag = { b, c: b.dataset.c, x: e.clientX, y: e.clientY, id: e.pointerId, fly: null };
-  try { b.setPointerCapture(e.pointerId); } catch (err) {}
+  try { b.releasePointerCapture && b.hasPointerCapture(e.pointerId) && b.releasePointerCapture(e.pointerId); } catch (err) {}
 });
-$('#cTray').addEventListener('pointermove', e => {
+addEventListener('pointermove', e => {
   const d = trayDrag; if (!d || e.pointerId !== d.id) return;
   if (!d.fly) {
     if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
     const hex = (CubeGame.COLORS[d.c] || { hex: '#888' }).hex;
     d.fly = document.createElement('div'); d.fly.className = 'cubefly'; d.fly.innerHTML = cubeIcon(hex);
     document.body.appendChild(d.fly); d.b.classList.add('dragging');
-    cubeColor = d.c; CubeGame.setColor(cubeColor); setTool('add'); renderTray(); SND.tap();
+    // لا نعيد رسم الصينية أثناء السحب حتى لا يضيع الإصبع
+    cubeColor = d.c; CubeGame.setColor(cubeColor); setTool('add'); SND.tap();
+    document.querySelectorAll('#cTray .chipc').forEach(x => x.classList.toggle('sel', x === d.b));
   }
   e.preventDefault();
   d.fly.style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
@@ -437,8 +439,8 @@ const trayEnd = e => {
   if (!placed) CubeGame.previewAt(-1, -1, d.c);
   renderTray();
 };
-$('#cTray').addEventListener('pointerup', trayEnd);
-$('#cTray').addEventListener('pointercancel', trayEnd);
+addEventListener('pointerup', trayEnd);
+addEventListener('pointercancel', trayEnd);
 $('#cTray').addEventListener('click', e => {
   if (trayJustDragged) return;
   const b = e.target.closest('.chipc'); if (!b || !window.CubeGame) return;
