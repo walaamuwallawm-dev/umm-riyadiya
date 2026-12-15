@@ -828,11 +828,15 @@ function confetti() {
 /* ---------- لوحة المعلمة ---------- */
 // المراكز: العلامة الأعلى، ثم الوقت الأقل، ثم المحاولات الخاطئة الأقل
 const rank = list => list.slice().sort((a, b) => (b.score - a.score) || (a.durationSec - b.durationSec) || ((a.attempts || 0) - (b.attempts || 0)));
-$('#pinForm').addEventListener('submit', async e => {
-  e.preventDefault();
+let tTimer = null;
+$('#pinForm').addEventListener('submit', e => { e.preventDefault(); loadTeacher(true); });
+async function loadTeacher(first) {
   const pin = $('#pinIn').value.trim();
   if (pin !== String(C.TEACHER_PIN || '')) { $('#tOut').innerHTML = '<p class="tsrc">رمز الدخول غير صحيح.</p>'; return; }
-  $('#tOut').innerHTML = '<p class="tsrc">جارٍ تحميل النتائج…</p>';
+  if (first) $('#tOut').innerHTML = '<p class="tsrc">جارٍ تحميل النتائج…</p>';
+  // تحديث تلقائي كل 30 ثانية لتظهر كل أم تدخل مباشرة
+  clearTimeout(tTimer);
+  tTimer = setTimeout(() => { if (location.hash === '#teacher' && $('#s-teacher').classList.contains('active')) loadTeacher(false); }, 30000);
   let list = null, src = 'هذا الجهاز فقط';
   if (C.RESULTS_ENDPOINT) {
     try {
@@ -843,9 +847,12 @@ $('#pinForm').addEventListener('submit', async e => {
   }
   if (!list) list = localResults();
   list = rank(list);
-  const rows = list.map((r, i) => `<tr><td data-l="المركز">${i + 1}</td><td data-l="اسم الأم">${esc(r.motherName)}</td><td data-l="الطالب/ة">${esc(r.studentName)}</td><td data-l="الشعبة">${esc(r.section)}</td><td data-l="العلامة">${esc(r.score)} / ${esc(r.total)}</td><td data-l="الوقت"><bdi>${esc(r.durationText)}</bdi></td><td data-l="المحاولات">${esc(r.attempts ?? 0)}</td></tr>`).join('');
-  $('#tOut').innerHTML = `<p class="tsrc">المصدر: ${src} — عدد المشاركات: ${list.length}</p>
-    ${list.length ? `<table class="tbl stack"><thead><tr><th>المركز</th><th>اسم الأم</th><th>الطالب/ة</th><th>الشعبة</th><th>العلامة</th><th>الوقت</th><th>المحاولات الخاطئة</th></tr></thead><tbody>${rows}</tbody></table>
+  const rows = list.map((r, i) => `<tr${i < 5 ? ' class="top5"' : ''}><td data-l="المركز">${i + 1}</td><td data-l="اسم الأم">${esc(r.motherName)}</td><td data-l="الطالب/ة">${esc(r.studentName)}</td><td data-l="الشعبة">${esc(r.section)}</td><td data-l="العلامة">${esc(r.score)} / ${esc(r.total)}</td><td data-l="الوقت"><bdi>${esc(r.durationText)}</bdi></td><td data-l="المحاولات">${esc(r.attempts ?? 0)}</td></tr>`).join('');
+  const medal = ['🥇', '🥈', '🥉', '⭐', '⭐'], place = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة'];
+  const top5 = list.slice(0, 5).map((r, i) => `<div class="t5 p${i + 1}"><span class="t5m">${medal[i]}</span><b class="t5n">${esc(r.motherName)}</b><small>${place[i]} • ${esc(r.studentName)} ${r.section ? '– ' + esc(r.section) : ''}</small><span class="t5s">${esc(r.score)} / ${esc(r.total)} • <bdi>${esc(r.durationText)}</bdi></span></div>`).join('');
+  const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  $('#tOut').innerHTML = `<p class="tsrc">المصدر: ${src} — عدد المشاركات: ${list.length} — آخر تحديث <bdi>${now}</bdi> (يتحدّث تلقائيًا كل 30 ثانية)</p>
+    ${list.length ? `<h3 class="t5h">🏆 أفضل 5 أمهات</h3><div class="t5wrap">${top5}</div><h3 class="t5h">جميع المشاركات</h3><table class="tbl stack"><thead><tr><th>المركز</th><th>اسم الأم</th><th>الطالب/ة</th><th>الشعبة</th><th>العلامة</th><th>الوقت</th><th>المحاولات الخاطئة</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="actions"><button class="btn ghost" id="csvBtn">نسخ النتائج (CSV)</button></div>` : '<p class="tsrc">لا توجد مشاركات بعد.</p>'}`;
   const csvBtn = $('#csvBtn');
   if (csvBtn) csvBtn.addEventListener('click', async () => {
@@ -853,7 +860,7 @@ $('#pinForm').addEventListener('submit', async e => {
     const csv = ['المركز,اسم الأم,الطالب,الشعبة,العلامة,من,الوقت,المحاولات الخاطئة'].concat(list.map((r, i) => [i + 1, r.motherName, r.studentName, r.section, r.score, r.total, r.durationText, r.attempts ?? 0].map(q).join(','))).join('\n');
     try { await navigator.clipboard.writeText(csv); csvBtn.textContent = 'تم النسخ ✓'; } catch (err) { csvBtn.textContent = 'تعذّر النسخ'; }
   });
-});
+}
 
 /* ---------- التوجيه والاستئناف بعد التحديث ---------- */
 function route() {

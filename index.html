@@ -885,10 +885,22 @@ body.ingame #timer{display:none!important}
 <section class="screen" id="s-teacher">
   <div class="tpanel">
     <h2 class="goldtxt">لوحة المعلمة</h2>
-    <p style="color:#ddd0f3;margin:0">ترتيب المشاركات حسب العلامة الأعلى، ثم الوقت الأقل.</p>
+    <p style="color:#ddd0f3;margin:0">ترتيب المشاركات حسب العلامة الأعلى، ثم الوقت الأقل، ثم المحاولات الخاطئة الأقل.</p>
     <form class="pin" id="pinForm"><input id="pinIn" type="password" inputmode="numeric" placeholder="رمز الدخول" aria-label="رمز الدخول"><button class="btn">عرض النتائج</button><a class="btn ghost" href="#">العودة للمسابقة</a></form>
     <div id="tOut"></div>
   </div>
+<style>
+.t5h{margin:22px 0 10px;color:#f6e3a8;font-size:clamp(20px,2vw,26px)}
+.t5wrap{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.t5{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:16px 10px;border-radius:18px;background:linear-gradient(160deg,#fffdf6,#f3eafd);border:2px solid #d6b061;color:#2a1250;box-shadow:0 10px 24px #0004}
+.t5.p1{border-color:#f0c860;box-shadow:0 0 0 3px #ffd97866,0 12px 30px #f0b54066;transform:translateY(-6px)}
+.t5m{font-size:38px;line-height:1}
+.t5n{font-size:clamp(17px,1.5vw,21px);font-weight:800}
+.t5 small{font-size:14px;color:#5b4380}
+.t5s{font-size:15px;font-weight:700;color:#8a6420}
+.tbl tr.top5 td{background:#fff3cf22;font-weight:700}
+@media (max-width:900px){.t5wrap{grid-template-columns:1fr 1fr}.t5.p1{grid-column:1/-1;transform:none}}
+</style>
 </section>
 
 <canvas id="confetti"></canvas>

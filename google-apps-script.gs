@@ -17,6 +17,7 @@
 const PIN = '2026';
 const RESULTS = 'النتائج';
 const RANKING = 'الترتيب';
+const TOP5 = 'أفضل 5 أمهات';
 const HEAD = ['المعرّف', 'وقت الاستلام', 'اسم الأم', 'اسم الطالب/ة', 'الصف', 'الشعبة',
   'العلامة', 'من', 'نتائج التحديات', 'سجل الألعاب',
   'الوقت بالثواني', 'الوقت', 'بداية', 'نهاية', 'تفاصيل الإجابات', 'المحاولات الخاطئة'];
@@ -70,6 +71,26 @@ function buildRanking_() {
   sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
   if (data.length) sh.getRange(2, 1, data.length, head.length).setValues(data);
   sh.setFrozenRows(1);
+  sh.setRightToLeft(true);
+  // تمييز أفضل 5 بالذهبي
+  if (data.length) sh.getRange(2, 1, Math.min(5, data.length), head.length).setBackground('#fff3cf').setFontWeight('bold');
+  buildTop5_(data);
+}
+
+// ورقة «أفضل 5 أمهات»: لوحة شرف تتحدث تلقائيًا مع كل مشاركة جديدة
+function buildTop5_(data) {
+  const sh = sheet_(TOP5);
+  sh.clear(); sh.setRightToLeft(true);
+  const medals = ['🥇 الأولى', '🥈 الثانية', '🥉 الثالثة', '⭐ الرابعة', '⭐ الخامسة'];
+  sh.getRange(1, 1, 1, 6).merge().setValue('🏆 أفضل 5 أمهات – أمٌّ ريادية').setFontSize(16).setFontWeight('bold')
+    .setHorizontalAlignment('center').setBackground('#4b2387').setFontColor('#ffffff');
+  const head = ['المركز', 'اسم الأم', 'اسم الطالب/ة', 'الشعبة', 'العلامة', 'الوقت'];
+  sh.getRange(2, 1, 1, 6).setValues([head]).setFontWeight('bold').setBackground('#e9ddfb');
+  const top = data.slice(0, 5).map((r, i) => [medals[i], r[1], r[2], r[3], r[4], r[5]]);
+  if (top.length) sh.getRange(3, 1, top.length, 6).setValues(top).setFontSize(12).setBackground('#fff8e6');
+  else sh.getRange(3, 1).setValue('لا توجد مشاركات بعد');
+  sh.setFrozenRows(2);
+  sh.autoResizeColumns(1, 6);
 }
 
 function out_(obj) {
