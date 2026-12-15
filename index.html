@@ -85,6 +85,20 @@ button{cursor:pointer}
 @keyframes float{50%{transform:translateY(-14px)}}
 .spin{transform-origin:260px 260px;animation:spin 26s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+html{overflow-x:clip}#s-register{overflow-x:clip}
+.visual{display:flex;flex-direction:column;align-items:center;gap:4px}
+.visual .emblem{max-width:430px}
+.logo3d{position:relative;width:min(230px,56vw);aspect-ratio:176/122;margin:18px auto 6px;perspective:700px;display:grid;place-items:center}
+.lhalo{position:absolute;inset:-55% -40%;border-radius:50%;background:radial-gradient(circle,#fff8df 0%,#ffe9a8cc 22%,#f3cf7a55 42%,#d6b06100 68%);animation:lglow 3.6s ease-in-out infinite}
+.lrays{position:absolute;inset:-70% -55%;border-radius:50%;background:repeating-conic-gradient(from 0deg,#ffe7a333 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);animation:spin 30s linear infinite}
+.lorbit{position:absolute;inset:-28% -26%;width:152%;height:156%;animation:lorb 14s linear infinite;opacity:.9}
+.limg{position:relative;z-index:2;width:100%;height:auto;transform-style:preserve-3d;animation:lsway 6.5s ease-in-out infinite;filter:drop-shadow(0 1px 0 #e9cf8b) drop-shadow(0 2px 0 #c9a24f) drop-shadow(0 3px 0 #a57f33) drop-shadow(0 4px 0 #8a6622) drop-shadow(0 14px 16px #4b238755) drop-shadow(0 0 22px #ffe3a0)}
+.lbase{position:absolute;z-index:1;bottom:-16%;left:12%;right:12%;height:18%;border-radius:50%;background:radial-gradient(#4b238740,transparent 70%);animation:lshadow 6.5s ease-in-out infinite}
+@keyframes lsway{0%,100%{transform:rotateY(-16deg) rotateX(8deg) translateY(0)}50%{transform:rotateY(16deg) rotateX(5deg) translateY(-9px)}}
+@keyframes lshadow{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.82);opacity:.7}}
+@keyframes lglow{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.07)}}
+@keyframes lorb{to{transform:rotate(360deg)}}
+@media(max-width:860px){.visual{order:-1}.visual .emblem{max-width:220px}.logo3d{width:min(190px,50vw);margin-top:6px}.lrays{inset:-55% -35%}.lorbit{inset:-22% -18%;width:136%;height:144%}}
 .reg h1{font-size:clamp(38px,5.6vw,64px);margin-bottom:8px}
 .reg .sub{font-family:Amiri,serif;font-size:clamp(22px,2.6vw,30px);color:var(--g2);margin:0 0 18px}
 .welcome{font-size:17px;color:#e9defa;max-width:56ch;margin:0 0 26px;padding-inline-start:16px;border-inline-start:2px solid var(--g)}
@@ -96,7 +110,7 @@ button{cursor:pointer}
 .err{grid-column:1/-1;color:#ffcfcf;font-size:14px;min-height:1em;margin:0}
 .form .btn{grid-column:1/-1;font-size:18px;min-height:58px}
 .teachlink{display:inline-block;margin-top:16px;color:#c9b8e8;font-size:14px}
-@media(max-width:860px){.hero{grid-template-columns:1fr;gap:10px;min-height:0}.emblem{max-width:300px;order:-1}}
+@media(max-width:860px){.hero{grid-template-columns:1fr;gap:10px;min-height:0}.emblem{max-width:300px}}
 @media(max-width:520px){.form{grid-template-columns:1fr;padding:18px}}
 </style>
 <section class="screen" id="s-register">
@@ -114,6 +128,15 @@ button{cursor:pointer}
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       </form>
       <a class="teachlink" href="#teacher">لوحة المعلمة</a>
+    </div>
+    <div class="visual">
+    <!-- شعار المدرسة: ثلاثي الأبعاد مع هالة نور ذهبية -->
+    <div class="logo3d">
+      <span class="lhalo" aria-hidden="true"></span>
+      <span class="lrays" aria-hidden="true"></span>
+      <svg class="lorbit" viewBox="0 0 300 200" aria-hidden="true"><ellipse cx="150" cy="100" rx="140" ry="52" fill="none" stroke="#d6b061" stroke-width="2.5" stroke-dasharray="2 11" stroke-linecap="round" transform="rotate(-10 150 100)"/><circle cx="18" cy="112" r="4" fill="#f6e3a8"/><circle cx="284" cy="86" r="5" fill="#d6b061"/></svg>
+      <img src="logo.png" alt="شعار مدارس الدر المنثور" class="limg">
+      <span class="lbase" aria-hidden="true"></span>
     </div>
     <div class="emblem float" aria-hidden="true">
       <svg viewBox="0 0 520 520">
@@ -143,6 +166,7 @@ button{cursor:pointer}
         <path d="M455 200l5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z" fill="#f6e3a8"/>
         <path d="M70 290l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1z" fill="#f6e3a8"/>
       </svg>
+    </div>
     </div>
   </div>
 </section>
