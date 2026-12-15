@@ -141,11 +141,10 @@ function medalSVG(id, small) {
 }
 
 /* ---------- التسجيل ---------- */
-$('#fGrade').insertAdjacentHTML('beforeend', GRADES.map(g => `<option>${g}</option>`).join(''));
 $('#regForm').addEventListener('submit', e => {
   e.preventDefault();
-  const mother = $('#fMother').value.trim(), student = $('#fStudent').value.trim(), grade = $('#fGrade').value, section = $('#fSection').value.trim();
-  if (!mother || !student || !grade || !section) { $('#regErr').textContent = 'فضلًا، أكملي جميع الحقول لنبدأ الرحلة.'; return; }
+  const mother = $('#fMother').value.trim(), student = $('#fStudent').value.trim(), grade = '', section = $('#fSection').value;
+  if (!mother || !student || !section) { $('#regErr').textContent = 'فضلًا، أكملي جميع الحقول لنبدأ الرحلة.'; return; }
   $('#regErr').textContent = '';
   S = blank();
   S.profile = { mother, student, grade, section };
@@ -679,7 +678,7 @@ function renderFinal(celebrate) {
   $('#finCh').innerHTML = r.per.map(x => `<div class="cr"><span class="nm">${esc(x.title)}</span><div class="bar"><i data-w="${x.total ? x.score / x.total * 100 : 0}"></i></div><b>${x.score}/${x.total}</b></div>`).join('');
   $('#finMedals').innerHTML = `<div class="fingems"><span class="lbl">جواهر التاج: <b>${S.gems.length}</b> من ${GEMS.length}</span><div>${GEMS.map(g => `<span class="fg ${S.gems.includes(g.id) ? 'has' : ''}">${gemArt(g)}<i>${esc(g.name)}</i></span>`).join('')}</div></div>`;
   $('#cName').textContent = p.mother || '';
-  $('#cKid').textContent = `والدة: ${p.student || ''} — الصف ${p.grade || ''} / ${p.section || ''}`;
+  $('#cKid').textContent = `والدة: ${p.student || ''} — الشعبة ${p.section || ''}`;
   $('#cDate').textContent = fmtDate(S.finishedAt);
   $('#cSchool').textContent = C.SCHOOL_NAME || '';
   show('final');
@@ -759,7 +758,7 @@ async function drawCertificate() {
   const nw = Math.min(W - 400, x.measureText(p.mother || '').width + 160);
   x.strokeStyle = gold; x.lineWidth = 4; x.beginPath(); x.moveTo(W / 2 - nw / 2, 655); x.lineTo(W / 2 + nw / 2, 655); x.stroke();
   x.fillStyle = '#6c5b88'; x.font = '500 33px "IBM Plex Sans Arabic", sans-serif';
-  x.fillText(`والدة: ${p.student || ''} — الصف ${p.grade || ''} / ${p.section || ''}`, W / 2, 715);
+  x.fillText(`والدة: ${p.student || ''} — الشعبة ${p.section || ''}`, W / 2, 715);
   x.fillStyle = '#2a1648'; x.font = '400 42px Amiri, serif';
   const txt = 'تقديرًا لفكركِ المبدع، وروحكِ الريادية، وتميّزكِ في خوض تحديات البرمجة والتفكير والريادة، نحتفي اليوم بإنجازكِ، ونؤمن بأن أثر الأم الملهمة يمتد ليصنع جيلًا مبدعًا قادرًا على صناعة المستقبل.';
   let line = '', y = 800; const lines = [];
@@ -816,14 +815,14 @@ $('#pinForm').addEventListener('submit', async e => {
   }
   if (!list) list = localResults();
   list = rank(list);
-  const rows = list.map((r, i) => `<tr><td data-l="الترتيب">${i + 1}</td><td data-l="اسم الأم">${esc(r.motherName)}</td><td data-l="الطالب/ة">${esc(r.studentName)}</td><td data-l="الصف/الشعبة">${esc(r.grade)} / ${esc(r.section)}</td><td data-l="العلامة">${esc(r.score)} / ${esc(r.total)}</td><td data-l="الوقت"><bdi>${esc(r.durationText)}</bdi></td></tr>`).join('');
+  const rows = list.map((r, i) => `<tr><td data-l="الترتيب">${i + 1}</td><td data-l="اسم الأم">${esc(r.motherName)}</td><td data-l="الطالب/ة">${esc(r.studentName)}</td><td data-l="الشعبة">${esc(r.section)}</td><td data-l="العلامة">${esc(r.score)} / ${esc(r.total)}</td><td data-l="الوقت"><bdi>${esc(r.durationText)}</bdi></td></tr>`).join('');
   $('#tOut').innerHTML = `<p class="tsrc">المصدر: ${src} — عدد المشاركات: ${list.length}</p>
-    ${list.length ? `<table class="tbl stack"><thead><tr><th>الترتيب</th><th>اسم الأم</th><th>الطالب/ة</th><th>الصف/الشعبة</th><th>العلامة</th><th>الوقت</th></tr></thead><tbody>${rows}</tbody></table>
+    ${list.length ? `<table class="tbl stack"><thead><tr><th>الترتيب</th><th>اسم الأم</th><th>الطالب/ة</th><th>الشعبة</th><th>العلامة</th><th>الوقت</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="actions"><button class="btn ghost" id="csvBtn">نسخ النتائج (CSV)</button></div>` : '<p class="tsrc">لا توجد مشاركات بعد.</p>'}`;
   const csvBtn = $('#csvBtn');
   if (csvBtn) csvBtn.addEventListener('click', async () => {
     const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const csv = ['الترتيب,اسم الأم,الطالب,الصف,الشعبة,العلامة,من,الوقت'].concat(list.map((r, i) => [i + 1, r.motherName, r.studentName, r.grade, r.section, r.score, r.total, r.durationText].map(q).join(','))).join('\n');
+    const csv = ['الترتيب,اسم الأم,الطالب,الشعبة,العلامة,من,الوقت'].concat(list.map((r, i) => [i + 1, r.motherName, r.studentName, r.section, r.score, r.total, r.durationText].map(q).join(','))).join('\n');
     try { await navigator.clipboard.writeText(csv); csvBtn.textContent = 'تم النسخ ✓'; } catch (err) { csvBtn.textContent = 'تعذّر النسخ'; }
   });
 });
