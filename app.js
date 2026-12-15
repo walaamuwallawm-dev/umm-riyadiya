@@ -357,7 +357,7 @@ function renderTray() {
 }
 function setTool(t) {
   document.querySelectorAll('.tool[data-tool]').forEach(b => { b.classList.toggle('on', b.dataset.tool === t); b.setAttribute('aria-checked', b.dataset.tool === t); });
-  $('#cBuildHelp').textContent = t === 'add' ? 'اسحبي مكعبًا وأفلتيه هنا، أو اختاري لونًا واضغطي على خانة • اسحبي مكعبًا لنقله • اسحبي الفراغ للتدوير' : t === 'move' ? 'اسحبي المكعب إلى مكانه الجديد • اسحبي الفراغ للتدوير' : 'اضغطي على المكعب لإزالته • اسحبي للتدوير';
+  $('#cBuildHelp').textContent = t === 'add' ? 'اسحبي المكعب وأفلتيه على الخانة • اسحبي الفراغ للتدوير' : t === 'move' ? 'اسحبي المكعب إلى مكانه الجديد • اسحبي الفراغ للتدوير' : 'اضغطي على المكعب لإزالته • اسحبي للتدوير';
 }
 // على الجوال: الصينية تظهر داخل مساحة البناء نفسها حتى يكون السحب قصيرًا وسهلًا
 const phoneMQ = matchMedia('(max-width:700px)');
