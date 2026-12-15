@@ -187,3 +187,6 @@ body:not(.night) .mtitle{color:#3d1f6e}
 @keyframes gemglow{50%{transform:scale(1.06)}}
 /* على الشاشات العريضة: الخيارات في عمودين لتبقى الصفحة ضمن الشاشة */
 @media (min-width:1100px){.opts{grid-template-columns:1fr 1fr}.opt{min-height:84px}}
+/* اللمس على الجوال: نقرات سريعة متتالية بدون تكبير تلقائي للشاشة */
+button,.pt,.mcard,.opt,.gate,.wc,.ddslot{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pt{-webkit-user-select:none;user-select:none}
