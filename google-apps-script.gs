@@ -19,7 +19,7 @@ const RESULTS = 'النتائج';
 const RANKING = 'الترتيب';
 const HEAD = ['المعرّف', 'وقت الاستلام', 'اسم الأم', 'اسم الطالب/ة', 'الصف', 'الشعبة',
   'العلامة', 'من', 'نتائج التحديات', 'سجل الألعاب',
-  'الوقت بالثواني', 'الوقت', 'بداية', 'نهاية', 'تفاصيل الإجابات'];
+  'الوقت بالثواني', 'الوقت', 'بداية', 'نهاية', 'تفاصيل الإجابات', 'المحاولات الخاطئة'];
 
 function sheet_(name, head) {
   const ss = SpreadsheetApp.getActive();
@@ -41,7 +41,7 @@ function doPost(e) {
       const games = (d.games || []).map(g => g.title + ' — ' + g.result + ' في ' + g.seconds + ' ث، تحقق ' + g.checks).join(' | ');
       sh.appendRow([d.id, new Date(), d.motherName, d.studentName, d.grade, d.section,
         d.score, d.total, chs, games,
-        d.durationSec, d.durationText, d.startedAt, d.finishedAt, JSON.stringify(d.answers || [])]);
+        d.durationSec, d.durationText, d.startedAt, d.finishedAt, JSON.stringify(d.answers || []), d.attempts || 0]);
       buildRanking_();
     }
     return out_({ ok: true });
@@ -58,15 +58,15 @@ function rows_() {
   if (sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, HEAD.length).getValues().map(r => ({
     id: r[0], motherName: r[2], studentName: r[3], grade: r[4], section: r[5],
-    score: Number(r[6]), total: Number(r[7]), durationSec: Number(r[10]), durationText: r[11]
-  })).sort((a, b) => (b.score - a.score) || (a.durationSec - b.durationSec));
+    score: Number(r[6]), total: Number(r[7]), durationSec: Number(r[10]), durationText: r[11], attempts: Number(r[15]) || 0
+  })).sort((a, b) => (b.score - a.score) || (a.durationSec - b.durationSec) || (a.attempts - b.attempts));   // المراكز: العلامة ثم الوقت ثم المحاولات
 }
 
 function buildRanking_() {
   const sh = sheet_(RANKING);
   sh.clear();
-  const head = ['الترتيب', 'اسم الأم', 'اسم الطالب/ة', 'الصف', 'الشعبة', 'العلامة', 'الوقت'];
-  const data = rows_().map((r, i) => [i + 1, r.motherName, r.studentName, r.grade, r.section, r.score + ' / ' + r.total, r.durationText]);
+  const head = ['المركز', 'اسم الأم', 'اسم الطالب/ة', 'الشعبة', 'العلامة', 'الوقت', 'المحاولات الخاطئة'];
+  const data = rows_().map((r, i) => [i + 1, r.motherName, r.studentName, r.section, r.score + ' / ' + r.total, r.durationText, r.attempts]);
   sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
   if (data.length) sh.getRange(2, 1, data.length, head.length).setValues(data);
   sh.setFrozenRows(1);

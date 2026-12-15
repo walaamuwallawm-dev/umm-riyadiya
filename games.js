@@ -484,6 +484,127 @@
     verify: wsVerify, find: wsFind
   };
 
-  window.MiniGames = { pipes, match, order, memory, sequence, wordsearch };
+
+  /* ===================== السحب والإفلات (أسرار الريادة) =====================
+     10 مواقف بجانب كل منها خانة، و10 كلمات تُسحب إلى مواقفها (أو تُختار بالضغط ثم الضغط على الخانة).
+     النقاط: لكل كلمة نقطة إن وُضعت صحيحة من أول محاولة، ونصف نقطة إن احتاجت أكثر،
+     ومكافأة وقت حسب lv.timeBonus. تُسجَّل المحاولات الخاطئة والوقت للترتيب. */
+  const dragdrop = {
+    mount(el, lv, api) {
+      const items = lv.items, LIMIT = (lv.timeLimit || 300) * 1000;
+      const saved = (api.restore && api.restore()) || {};
+      const placed = saved.placed || [];            // فهارس المواقف التي اكتملت
+      const wrong = saved.wrong || {};              // عدد المحاولات الخاطئة لكل كلمة
+      let attempts = saved.attempts || 0, ended = false, alive = true, picked = null, drag = null;
+      const order = saved.order || shuffle(items.map((_, i) => i));
+      const persist = () => api.save && api.save({ placed: placed.slice(), wrong: { ...wrong }, attempts, order });
+      el.innerHTML = `<div class="dd">
+        <div class="ddside">
+          <div class="mbar ddbar"><span class="mclock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b class="mleft">5:00</b></span>
+            <span class="mpairs">المكتملة: <b class="ddn">0</b> من ${items.length}</span>
+            <span class="mpairs">المحاولات الخاطئة: <b class="dda">0</b></span></div>
+          <p class="mtitle">اسحبي كل كلمة إلى الموقف المناسب لها، أو اضغطي الكلمة ثم الخانة</p>
+          <div class="ddbank">${order.map(i => `<button class="ddw" data-w="${i}" style="--fc:${WS_COLORS[i % WS_COLORS.length]}">${esc(items[i].word)}</button>`).join('')}</div>
+        </div>
+        <ol class="ddlist">${items.map((it, i) => `<li class="ddit" data-i="${i}" style="--fc:${WS_COLORS[i % WS_COLORS.length]}">
+          <span class="wsnum">${i + 1}</span><span class="wstxt">${esc(it.situation)}</span><span class="ddslot" data-s="${i}">أفلتي الكلمة هنا</span></li>`).join('')}</ol>
+      </div>`;
+      const bank = el.querySelector('.ddbank'), nEl = el.querySelector('.ddn'), aEl = el.querySelector('.dda'), left = el.querySelector('.mleft');
+      const chip = i => bank.querySelector(`.ddw[data-w="${i}"]`);
+      const fill = (s, anim) => {
+        const li = el.querySelector(`.ddit[data-i="${s}"]`); li.classList.add('done');
+        li.querySelector('.ddslot').innerHTML = `<b>${esc(items[s].word)}</b><svg class="wsok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`;
+        const c = chip(s); if (c) c.classList.add('used');
+        if (anim) li.classList.add('flash');
+      };
+      placed.forEach(s => fill(s, false));
+      const paintCounts = () => { nEl.textContent = placed.length; aEl.textContent = attempts; };
+      paintCounts();
+      const clearPick = () => { picked = null; bank.querySelectorAll('.ddw.sel').forEach(x => x.classList.remove('sel')); el.querySelectorAll('.ddslot.target').forEach(x => x.classList.remove('target')); };
+
+      // محاولة وضع الكلمة w في خانة الموقف s
+      const tryDrop = (w, s) => {
+        if (ended || placed.includes(s) || placed.includes(w)) return false;
+        const slot = el.querySelector(`.ddslot[data-s="${s}"]`);
+        if (w === s) {
+          placed.push(s); fill(s, true); api.sound('match'); persist(); paintCounts();
+          if (placed.length === items.length) finish('all');
+          return true;
+        }
+        attempts++; wrong[w] = (wrong[w] || 0) + 1; persist(); paintCounts();
+        slot.classList.remove('no'); void slot.offsetWidth; slot.classList.add('no'); api.sound('fail');
+        const c = chip(w); if (c) { c.classList.remove('back'); void c.offsetWidth; c.classList.add('back'); }
+        return false;
+      };
+
+      /* ----- السحب بالماوس واللمس ----- */
+      bank.addEventListener('pointerdown', e => {
+        const c = e.target.closest('.ddw'); if (!c || c.classList.contains('used') || ended) return;
+        e.preventDefault();
+        const r = c.getBoundingClientRect();
+        drag = { w: +c.dataset.w, x0: e.clientX, y0: e.clientY, moved: false, ghost: null, dx: e.clientX - r.left, dy: e.clientY - r.top, el: c, id: e.pointerId };
+        c.setPointerCapture(e.pointerId);
+      });
+      bank.addEventListener('pointermove', e => {
+        if (!drag) return;
+        if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) {
+          drag.moved = true; clearPick();
+          const g = drag.el.cloneNode(true); g.classList.add('ddghost'); g.style.width = drag.el.offsetWidth + 'px'; document.body.appendChild(g); drag.ghost = g; drag.el.classList.add('lift');
+        }
+        if (drag.moved) {
+          drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px, ${e.clientY - drag.dy}px) rotate(-3deg)`;
+          // تمرير تلقائي عند الاقتراب من حافة الشاشة (مفيد على الهاتف)
+          if (e.clientY > innerHeight - 120) scrollBy(0, 14); else if (e.clientY < 130) scrollBy(0, -14);
+          drag.ghost.style.visibility = 'hidden';
+          const t = document.elementFromPoint(e.clientX, e.clientY); drag.ghost.style.visibility = '';
+          el.querySelectorAll('.ddit.over').forEach(x => x.classList.remove('over'));
+          const li = t && t.closest && t.closest('.ddit'); if (li && !li.classList.contains('done')) li.classList.add('over');
+        }
+      });
+      const endDrag = e => {
+        if (!drag) return; const d = drag; drag = null;
+        el.querySelectorAll('.ddit.over').forEach(x => x.classList.remove('over'));
+        d.el.classList.remove('lift');
+        if (!d.moved) {   // ضغطة: اختيار الكلمة ثم الضغط على الخانة
+          const same = picked === d.w; clearPick();
+          if (!same) { picked = d.w; d.el.classList.add('sel'); el.querySelectorAll('.ddit:not(.done) .ddslot').forEach(x => x.classList.add('target')); api.sound('tap'); }
+          return;
+        }
+        d.ghost.style.visibility = 'hidden';
+        const t = e && document.elementFromPoint(e.clientX, e.clientY); d.ghost.remove();
+        const li = t && t.closest && t.closest('.ddit');
+        if (li) tryDrop(d.w, +li.dataset.i);
+      };
+      bank.addEventListener('pointerup', endDrag);
+      bank.addEventListener('pointercancel', () => { if (drag) { drag.ghost && drag.ghost.remove(); drag.el.classList.remove('lift'); drag = null; } });
+      el.querySelector('.ddlist').addEventListener('click', e => {
+        const li = e.target.closest('.ddit'); if (!li || picked === null) return;
+        const w = picked; clearPick(); tryDrop(w, +li.dataset.i);
+      });
+
+      /* ----- الوقت والنقاط ----- */
+      const t0 = Date.now() - (api.elapsed ? api.elapsed() : 0);
+      function finish(why) {
+        if (ended) return; ended = true; clearInterval(tm); clearPick();
+        const secs = Math.round((Date.now() - t0) / 1000);
+        const tb = lv.timeBonus || [];
+        const bonus = why === 'all' ? (tb.find(b => secs <= b.within)?.points || 0) : 0;
+        const base = placed.reduce((a, s) => a + ((wrong[s] || 0) === 0 ? 1 : (lv.retryPoints ?? .5)), 0);
+        if (why === 'all') el.querySelector('.dd').classList.add('won');
+        setTimeout(() => alive && api.finish({ placed: placed.length, total: items.length, attempts, base, bonus, points: base + bonus, seconds: secs, why }), why === 'all' ? 1600 : 300);
+      }
+      const tm = setInterval(() => {
+        if (!alive) return clearInterval(tm);
+        const r = LIMIT - (Date.now() - t0), sec = Math.max(0, Math.ceil(r / 1000));
+        left.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+        el.querySelector('.mclock').classList.toggle('low', r < 30000);
+        if (r <= 0 && !ended) finish('timeout');
+      }, 250);
+      if (placed.length === items.length) finish('all');
+      return { destroy() { alive = false; clearInterval(tm); document.querySelectorAll('.ddghost').forEach(g => g.remove()); }, end: () => finish('skip'), placed: () => placed.length };
+    }
+  };
+
+  window.MiniGames = { pipes, match, order, memory, sequence, wordsearch, dragdrop };
   if (typeof module !== 'undefined') module.exports = { pipes, wordsearch };
 })();

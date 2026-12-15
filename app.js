@@ -475,8 +475,8 @@ function renderMini(ch, lv, i, n) {
   $('#pCheck').hidden = !needsCheck; $('#pCheckTxt').textContent = MINI_CHECK[lv.type] || 'تحقق';
   $('#pCheck').disabled = false; $('#pSkip').disabled = false;
   $('#s-play').classList.toggle('memfit', lv.type === 'memory');
-  $('#s-play').classList.toggle('wsfit', lv.type === 'wordsearch');
-  $('#pSkip').textContent = lv.type === 'wordsearch' ? 'إنهاء التحدي' : 'تخطي';
+  $('#s-play').classList.toggle('wsfit', lv.type === 'wordsearch' || lv.type === 'dragdrop');
+  $('#pSkip').textContent = lv.type === 'wordsearch' || lv.type === 'dragdrop' ? 'إنهاء التحدي' : 'تخطي';
   show('play');
   if (!G) { $('#pStage').innerHTML = '<p class="mtitle">هذه اللعبة غير متاحة.</p>'; return; }
   const api = {
@@ -486,7 +486,7 @@ function renderMini(ch, lv, i, n) {
     timeout: (pairs, total) => miniTimeout(lv, pairs, total),
     save: d => { S.drafts[lv.id] = d; save(); },
     restore: () => S.drafts[lv.id],
-    finish: (found, total, why) => wsFinish(lv, found, total, why),
+    finish: (found, total, why) => lv.type === 'dragdrop' ? ddFinish(lv, found) : wsFinish(lv, found, total, why),
     hintUsed: auto => { const g = S.games[lv.id]; g.hints = (g.hints || 0) + (auto ? 0 : 1); g.autoHints = (g.autoHints || 0) + (auto ? 1 : 0); save(); },
     hint: t => { $('#pHint').textContent = t; },
     sound: k => ({ tap: SND.tap, place: SND.pick, remove: SND.tap, turn: SND.turn, match: SND.gem, fail: SND.fail, step: SND.step })[k]?.(),
@@ -506,6 +506,19 @@ async function miniWin(lv, note) {
   showGem(lv, g, note);
 }
 // نهاية البحث عن الكلمات: اكتشاف الكل، أو انتهاء الوقت، أو الإنهاء اليدوي — تُحتسب الكلمات المكتشفة
+// نهاية السحب والإفلات: تُحفظ النقاط والمحاولات والوقت، وتظهر النتيجة باختصار ثم رسالة «الريادة تبدأ من البيت»
+function ddFinish(lv, r) {
+  if (miniBusy) return; miniBusy = true;
+  $('#pCheck').disabled = true; $('#pSkip').disabled = true;
+  const g = endCubeLevel(r.placed === r.total ? 'solved' : r.why === 'timeout' ? 'timeout' : 'skipped');
+  Object.assign(g, { points: r.points, base: r.base, bonus: r.bonus, attempts: r.attempts, placed: r.placed, seconds: r.seconds });
+  const fmtPts = n => (Math.round(n * 10) / 10).toString();
+  g.note = `النقاط ${fmtPts(r.points)} من ${maxOf(lv)} • محاولات خاطئة ${r.attempts}`; save();
+  if (r.placed === r.total) { SND.win(); confetti(); } else SND.fail();
+  const head = r.why === 'timeout' ? 'انتهى الوقت' : r.placed === r.total ? 'أحسنتِ! أكملتِ مفاتيح الريادة' : 'انتهت المحاولة';
+  const lines = [`النقاط: ${fmtPts(r.points)} من ${maxOf(lv)}`, `الكلمات الصحيحة: ${r.placed} من ${r.total} • المحاولات الخاطئة: ${r.attempts}`, `الوقت: ${fmtTime(r.seconds * 1000)}` + (r.bonus ? ` • مكافأة السرعة: +${r.bonus}` : '')].join('\n');
+  setTimeout(() => bridge(head, lines, 'متابعة', () => renderCubes()), r.placed === r.total ? 300 : 500);
+}
 function wsFinish(lv, found, total, why) {
   if (miniBusy) return; miniBusy = true;
   $('#pCheck').disabled = true; $('#pSkip').disabled = true;
@@ -553,6 +566,11 @@ $('#pCheck').addEventListener('click', () => {
 $('#pSkip').addEventListener('click', () => {
   if (miniBusy) return;
   const cur = chById(S.current)?.questions.find(q => q.id === S.cubeLevel);
+  if (cur && cur.type === 'dragdrop' && mini) {
+    dialog(`<h3>إنهاء التحدي؟</h3><p>ستُحتسب الكلمات التي وضعتِها فقط (${mini.placed()} من ${cur.items.length})، دون مكافأة الوقت.</p><div class="row"><button class="btn" id="doEndDd">نعم، إنهاء</button><button class="btn ghost" data-close>متابعة</button></div>`);
+    $('#doEndDd').addEventListener('click', () => { $('#dlgOv').classList.remove('on'); mini.end(); });
+    return;
+  }
   if (cur && cur.type === 'wordsearch' && mini) {
     dialog(`<h3>إنهاء التحدي؟</h3><p>ستُحتسب الكلمات التي اكتشفتِها فقط (${mini.found()} من ${cur.items.length}).</p><div class="row"><button class="btn" id="doEndWs">نعم، إنهاء</button><button class="btn ghost" data-close>متابعة البحث</button></div>`);
     $('#doEndWs').addEventListener('click', () => { $('#dlgOv').classList.remove('on'); mini.end(); wsFinish(cur, mini.found(), cur.items.length, 'skip'); });
@@ -638,8 +656,13 @@ $('#medalBtn').addEventListener('click', () => {
 
 /* ---------- النتيجة النهائية ---------- */
 // نقاط السؤال/اللعبة: البحث عن الكلمات = نقطة لكل كلمة مكتشفة، وغيرها نقطة واحدة
-const maxOf = q => q.type === 'wordsearch' ? q.items.length : 1;
-const scoreOf = (c, q) => q.type === 'wordsearch' ? (q.id in S.answers ? (S.games[q.id]?.found || 0) : 0) : (isCorrect(c, q) ? 1 : 0);
+// السحب والإفلات = نقطة لكل كلمة من أول محاولة (ونصف بعدها) + مكافأة الوقت
+const maxOf = q => q.type === 'wordsearch' ? q.items.length : q.type === 'dragdrop' ? q.items.length + Math.max(0, ...(q.timeBonus || []).map(b => b.points)) : 1;
+const scoreOf = (c, q) => !(q.id in S.answers) ? 0
+  : q.type === 'wordsearch' ? (S.games[q.id]?.found || 0)
+  : q.type === 'dragdrop' ? (S.games[q.id]?.points || 0)
+  : (isCorrect(c, q) ? 1 : 0);
+const totalAttempts = () => Object.values(S.games || {}).reduce((a, g) => a + (g.attempts || 0), 0);
 function computeScores() {
   const per = PLAYABLE.map(c => ({
     id: c.id, title: c.title,
@@ -656,8 +679,10 @@ function buildRecord() {
     startedAt: new Date(S.startedAt).toISOString(), finishedAt: new Date(S.finishedAt).toISOString(),
     challenges: r.per.map(x => ({ id: x.id, title: x.title, score: x.score, total: x.total })),
     gems: S.gems.map(id => gemById(id)?.name || id),
+    attempts: totalAttempts(),
     games: PLAYABLE.filter(isCubes).flatMap(c => c.questions.filter(q => S.games[q.id]).map(q => ({ id: q.id, title: q.title, result: { solved: 'أنجزت', timeout: 'انتهى الوقت', skipped: 'تخطّت' }[S.games[q.id].result] || 'تخطّت', pairs: S.games[q.id].pairs, seconds: Math.round((S.games[q.id].ms || 0) / 1000), checks: S.games[q.id].checks || 0, note: S.games[q.id].note || '' }))),
     answers: PLAYABLE.flatMap(c => c.questions.map(q => {
+      if (q.type === 'dragdrop') { const g = S.games[q.id] || {}; return { id: q.id, chosen: `نقاط ${g.points || 0} من ${maxOf(q)} • خاطئة ${g.attempts || 0} • ${g.seconds || 0} ث`, correct: (g.placed || 0) === q.items.length }; }
       if (q.type === 'wordsearch') { const g = S.games[q.id] || {}; return { id: q.id, chosen: `${g.found || 0} من ${q.items.length}`, found: (g.words || []).join('، '), correct: (g.found || 0) === q.items.length }; }
       if (q.type === 'mcq') return { id: q.id, chosen: q.options[S.answers[q.id]] ?? '', correct: isCorrect(c, q) };
       if (isCubes(c)) return { id: q.id, chosen: S.answers[q.id] || '', correct: isCorrect(c, q) };
@@ -676,6 +701,7 @@ function renderFinal(celebrate) {
   $('#finScore').textContent = r.score;
   $('#finTotal').textContent = `/ ${r.total}`;
   $('#finTime').textContent = fmtTime(elapsed());
+  $('#finAtt').textContent = totalAttempts();
   $('#finCh').innerHTML = r.per.map(x => `<div class="cr"><span class="nm">${esc(x.title)}</span><div class="bar"><i data-w="${x.total ? x.score / x.total * 100 : 0}"></i></div><b>${x.score}/${x.total}</b></div>`).join('');
   $('#finMedals').innerHTML = `<div class="fingems"><span class="lbl">جواهر التاج: <b>${S.gems.length}</b> من ${GEMS.length}</span><div>${GEMS.map(g => `<span class="fg ${S.gems.includes(g.id) ? 'has' : ''}">${gemArt(g)}<i>${esc(g.name)}</i></span>`).join('')}</div></div>`;
   $('#cName').textContent = p.mother || '';
@@ -800,7 +826,8 @@ function confetti() {
 }
 
 /* ---------- لوحة المعلمة ---------- */
-const rank = list => list.slice().sort((a, b) => (b.score - a.score) || (a.durationSec - b.durationSec));
+// المراكز: العلامة الأعلى، ثم الوقت الأقل، ثم المحاولات الخاطئة الأقل
+const rank = list => list.slice().sort((a, b) => (b.score - a.score) || (a.durationSec - b.durationSec) || ((a.attempts || 0) - (b.attempts || 0)));
 $('#pinForm').addEventListener('submit', async e => {
   e.preventDefault();
   const pin = $('#pinIn').value.trim();
@@ -816,14 +843,14 @@ $('#pinForm').addEventListener('submit', async e => {
   }
   if (!list) list = localResults();
   list = rank(list);
-  const rows = list.map((r, i) => `<tr><td data-l="الترتيب">${i + 1}</td><td data-l="اسم الأم">${esc(r.motherName)}</td><td data-l="الطالب/ة">${esc(r.studentName)}</td><td data-l="الشعبة">${esc(r.section)}</td><td data-l="العلامة">${esc(r.score)} / ${esc(r.total)}</td><td data-l="الوقت"><bdi>${esc(r.durationText)}</bdi></td></tr>`).join('');
+  const rows = list.map((r, i) => `<tr><td data-l="المركز">${i + 1}</td><td data-l="اسم الأم">${esc(r.motherName)}</td><td data-l="الطالب/ة">${esc(r.studentName)}</td><td data-l="الشعبة">${esc(r.section)}</td><td data-l="العلامة">${esc(r.score)} / ${esc(r.total)}</td><td data-l="الوقت"><bdi>${esc(r.durationText)}</bdi></td><td data-l="المحاولات">${esc(r.attempts ?? 0)}</td></tr>`).join('');
   $('#tOut').innerHTML = `<p class="tsrc">المصدر: ${src} — عدد المشاركات: ${list.length}</p>
-    ${list.length ? `<table class="tbl stack"><thead><tr><th>الترتيب</th><th>اسم الأم</th><th>الطالب/ة</th><th>الشعبة</th><th>العلامة</th><th>الوقت</th></tr></thead><tbody>${rows}</tbody></table>
+    ${list.length ? `<table class="tbl stack"><thead><tr><th>المركز</th><th>اسم الأم</th><th>الطالب/ة</th><th>الشعبة</th><th>العلامة</th><th>الوقت</th><th>المحاولات الخاطئة</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="actions"><button class="btn ghost" id="csvBtn">نسخ النتائج (CSV)</button></div>` : '<p class="tsrc">لا توجد مشاركات بعد.</p>'}`;
   const csvBtn = $('#csvBtn');
   if (csvBtn) csvBtn.addEventListener('click', async () => {
     const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const csv = ['الترتيب,اسم الأم,الطالب,الشعبة,العلامة,من,الوقت'].concat(list.map((r, i) => [i + 1, r.motherName, r.studentName, r.section, r.score, r.total, r.durationText].map(q).join(','))).join('\n');
+    const csv = ['المركز,اسم الأم,الطالب,الشعبة,العلامة,من,الوقت,المحاولات الخاطئة'].concat(list.map((r, i) => [i + 1, r.motherName, r.studentName, r.section, r.score, r.total, r.durationText, r.attempts ?? 0].map(q).join(','))).join('\n');
     try { await navigator.clipboard.writeText(csv); csvBtn.textContent = 'تم النسخ ✓'; } catch (err) { csvBtn.textContent = 'تعذّر النسخ'; }
   });
 });
