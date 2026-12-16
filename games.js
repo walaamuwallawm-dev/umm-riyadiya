@@ -506,6 +506,7 @@
             <span class="mpairs">المكتملة: <b class="ddn">0</b> من ${items.length}</span>
             <span class="mpairs">المحاولات الخاطئة: <b class="dda">0</b></span></div>
           <p class="mtitle">اسحبي كل كلمة إلى الموقف المناسب لها، أو اضغطي الكلمة ثم الخانة</p>
+          <p class="ddtip">اضغطي على كلمة ثم على موقفها ⬆️ أو اسحبيها إليه</p>
           <div class="ddbank">${order.map(i => `<button class="ddw" data-w="${i}" style="--fc:${WS_COLORS[i % WS_COLORS.length]}">${esc(items[i].word)}</button>`).join('')}</div>
         </div>
         <ol class="ddlist">${items.map((it, i) => `<li class="ddit" data-i="${i}" style="--fc:${WS_COLORS[i % WS_COLORS.length]}">
@@ -522,7 +523,17 @@
       placed.forEach(s => fill(s, false));
       const paintCounts = () => { nEl.textContent = placed.length; aEl.textContent = attempts; };
       paintCounts();
-      const clearPick = () => { picked = null; bank.querySelectorAll('.ddw.sel').forEach(x => x.classList.remove('sel')); el.querySelectorAll('.ddslot.target').forEach(x => x.classList.remove('target')); };
+      const tip = el.querySelector('.ddtip'), TIP = tip.textContent, side = el.querySelector('.ddside');
+      const clearPick = () => { picked = null; tip.textContent = TIP; tip.classList.remove('on'); bank.querySelectorAll('.ddw.sel').forEach(x => x.classList.remove('sel')); el.querySelectorAll('.ddslot.target').forEach(x => x.classList.remove('target')); };
+      // على الجوال: الكلمات في شريط ثابت أسفل الشاشة، والمواقف تُمرَّر فوقه
+      const phone = () => matchMedia('(max-width:700px)').matches;
+      const fitPad = () => {
+        const bar = document.querySelector('#s-play .cbar');
+        el.style.setProperty('--ddbot', (bar ? bar.offsetHeight : 80) + 'px');
+        el.style.setProperty('--ddpad', (phone() ? side.offsetHeight + 24 : 0) + 'px');
+      };
+      const ro = window.ResizeObserver ? new ResizeObserver(fitPad) : null; ro && ro.observe(side);
+      addEventListener('resize', fitPad); setTimeout(fitPad, 50);
 
       // محاولة وضع الكلمة w في خانة الموقف s
       const tryDrop = (w, s) => {
@@ -554,9 +565,14 @@
           const g = drag.el.cloneNode(true); g.classList.add('ddghost'); g.style.width = drag.el.offsetWidth + 'px'; document.body.appendChild(g); drag.ghost = g; drag.el.classList.add('lift');
         }
         if (drag.moved) {
-          drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px, ${e.clientY - drag.dy}px) rotate(-3deg)`;
-          // تمرير تلقائي عند الاقتراب من حافة الشاشة (مفيد على الهاتف)
-          if (e.clientY > innerHeight - 120) scrollBy(0, 14); else if (e.clientY < 130) scrollBy(0, -14);
+          // الكلمة تظهر فوق الإصبع مباشرة حتى لا يغطيها
+          const gw = drag.ghost.offsetWidth, gh = drag.ghost.offsetHeight;
+          drag.ghost.style.transform = phone() ? `translate(${e.clientX - gw / 2}px, ${e.clientY - gh - 22}px) rotate(-3deg)` : `translate(${e.clientX - drag.dx}px, ${e.clientY - drag.dy}px) rotate(-3deg)`;
+          // تمرير تلقائي عند الاقتراب من أعلى الشاشة أو من شريط الكلمات
+          const lowEdge = phone() ? side.getBoundingClientRect().top : innerHeight - 110;
+          if (e.clientY < lowEdge - 8) drag.out = true;
+          if (drag.out && e.clientY > lowEdge - 50) scrollBy(0, 12);
+          else if (e.clientY < (document.body.classList.contains('hascrown') ? 175 : 120)) scrollBy(0, -12);
           drag.ghost.style.visibility = 'hidden';
           const t = document.elementFromPoint(e.clientX, e.clientY); drag.ghost.style.visibility = '';
           el.querySelectorAll('.ddit.over').forEach(x => x.classList.remove('over'));
@@ -569,7 +585,7 @@
         d.el.classList.remove('lift');
         if (!d.moved) {   // ضغطة: اختيار الكلمة ثم الضغط على الخانة
           const same = picked === d.w; clearPick();
-          if (!same) { picked = d.w; d.el.classList.add('sel'); el.querySelectorAll('.ddit:not(.done) .ddslot').forEach(x => x.classList.add('target')); api.sound('tap'); }
+          if (!same) { picked = d.w; d.el.classList.add('sel'); el.querySelectorAll('.ddit:not(.done) .ddslot').forEach(x => x.classList.add('target')); api.sound('tap'); tip.textContent = `الآن اضغطي على الموقف المناسب لكلمة «${items[d.w].word}»`; tip.classList.add('on'); }
           return;
         }
         d.ghost.style.visibility = 'hidden';
@@ -603,7 +619,7 @@
         if (r <= 0 && !ended) finish('timeout');
       }, 250);
       if (placed.length === items.length) finish('all');
-      return { destroy() { alive = false; clearInterval(tm); document.querySelectorAll('.ddghost').forEach(g => g.remove()); }, end: () => finish('skip'), placed: () => placed.length };
+      return { destroy() { alive = false; clearInterval(tm); ro && ro.disconnect(); removeEventListener('resize', fitPad); document.querySelectorAll('.ddghost').forEach(g => g.remove()); }, end: () => finish('skip'), placed: () => placed.length };
     }
   };
 

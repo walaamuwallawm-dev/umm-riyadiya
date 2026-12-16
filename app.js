@@ -18,7 +18,7 @@ const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const blank = () => ({ v: 1, stage: 'register', profile: null, startedAt: null, finishedAt: null, current: null, answers: {}, orders: {}, medals: {}, resultId: null, games: {}, drafts: {}, gems: [] });
+const blank = () => ({ v: 1, stage: 'register', profile: null, startedAt: null, finishedAt: null, current: null, answers: {}, orders: {}, medals: {}, resultId: null, games: {}, drafts: {}, gems: [], skipped: {} });
 let S = store.get(KEY, null);
 if (!S || S.v !== 1) S = blank();
 const save = () => store.set(KEY, S);
@@ -164,7 +164,8 @@ function renderHub() {
   $('#hubDone').innerHTML = `التحديات المكتملة: <b>${done}</b> من ${PLAYABLE.length}`;
   $('#gates').innerHTML = VISIBLE.map(c => {
     const n = c.questions.length, a = answeredIn(c), fin = !!S.medals[c.id], soon = !n;
-    const st = soon ? 'قريبًا' : fin ? 'تم الإنجاز' : a ? 'متابعة' : 'ابدئي';
+    const wait = !fin && c.questions.some(q => !(q.id in S.answers) && S.skipped && S.skipped[q.id]);
+    const st = soon ? 'قريبًا' : fin ? 'تم الإنجاز' : wait ? 'أكملي اللعبة' : a ? 'متابعة' : 'ابدئي';
     return `<button class="gate t-${esc(c.theme || c.id)} ${fin ? 'done' : ''} ${soon ? 'soon' : ''}" data-id="${esc(c.id)}" ${fin || soon ? 'aria-disabled="true"' : ''} aria-label="${esc(c.title)} — ${st}">
       <div class="arch">${fin ? `<div class="seal"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="sl${esc(c.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c4"/><stop offset=".5" stop-color="#d6b061"/><stop offset="1" stop-color="#8a6622"/></linearGradient></defs><path d="M50 3l8 9 12-3 3 12 12 3-3 12 9 8-9 8 3 12-12 3-3 12-12-3-8 9-8-9-12 3-3-12-12-3 3-12-9-8 9-8-3-12 12-3 3-12 12 3z" fill="url(#sl${esc(c.id)})"/><circle cx="50" cy="50" r="30" fill="#2a1150" stroke="#fff4cc" stroke-width="2"/><path d="M35 51l10 10 21-22" fill="none" stroke="#ffd978" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>تم الإنجاز</span></div>` : ''}
         <div class="door">${GATE_ICON[c.theme] || GATE_ICON.code}<h3>${esc(c.title)}</h3><small>${esc(c.tagline || '')}</small></div></div>
@@ -183,6 +184,8 @@ $('#gates').addEventListener('click', e => {
   const id = g.dataset.id;
   if (S.medals[id] || !chById(id).questions.length) { SND.tap(); return; }
   SND.gate();
+  S.skipped = S.skipped || {};
+  chById(id).questions.forEach(q => delete S.skipped[q.id]);   // العودة إلى اللعبة المتخطّاة أولًا
   S.current = id; S.stage = 'quiz'; save();
   openChallenge(chById(id));
 });
@@ -196,9 +199,11 @@ function blk(b) {
 function renderQuestion(first) {
   const ch = chById(S.current);
   if (!ch) return renderHub();
-  const i = ch.questions.findIndex(q => !(q.id in S.answers));
-  if (i < 0) return finishChallenge(ch);
+  S.skipped = S.skipped || {};
+  const i = ch.questions.findIndex(q => !(q.id in S.answers) && !S.skipped[q.id]);
+  if (i < 0) return isCubes(ch) ? renderCubes() : finishChallenge(ch);
   const q = ch.questions[i];
+  if (isCubes(ch) && q.type !== 'mcq') return renderCubes();
   const pool = isCubes(ch) ? ch.questions.filter(x => x.type === 'mcq') : ch.questions, n = pool.length, qi = pool.indexOf(q);
   if (!S.orders[q.id]) { S.orders[q.id] = shuffle(q.options.map((_, k) => k)); save(); }
   picked = null;
@@ -232,7 +237,7 @@ $('#qCard').addEventListener('click', e => {
     picked = +o.dataset.o; $('#confirmBtn').disabled = false; SND.pick(); return;
   }
   if (e.target.closest('#confirmBtn') && picked !== null) {
-    const ch = chById(S.current), q = ch.questions.find(q => !(q.id in S.answers));
+    const ch = chById(S.current), q = ch.questions.find(q => !(q.id in S.answers) && !(S.skipped && S.skipped[q.id]));
     if (!q) return;
     S.answers[q.id] = picked;
     const right = picked === q.answer, gem = right && q.gem && !S.gems.includes(q.gem) ? q.gem : null;
@@ -274,7 +279,7 @@ let gPick = null, gRunning = false, g3dOk = null;
 function renderGame() {
   const ch = chById(S.current);
   if (!ch) return renderHub();
-  const i = ch.questions.findIndex(q => !(q.id in S.answers));
+  const i = ch.questions.findIndex(q => !(q.id in S.answers) && !(S.skipped && S.skipped[q.id]));
   if (i < 0) { window.Game3D && Game3D.unmount(); return finishChallenge(ch); }
   const lv = ch.questions[i], n = ch.questions.length;
   if (!S.orders[lv.id]) { S.orders[lv.id] = shuffle(lv.options.map((_, k) => k)); save(); }
@@ -303,7 +308,7 @@ $('#gOpts').addEventListener('click', e => {
 });
 $('#runBtn').addEventListener('click', async () => {
   if (gPick === null || gRunning) return;
-  const ch = chById(S.current), lv = ch.questions.find(q => !(q.id in S.answers));
+  const ch = chById(S.current), lv = ch.questions.find(q => !(q.id in S.answers) && !(S.skipped && S.skipped[q.id]));
   if (!lv) return;
   gRunning = true;
   S.answers[lv.id] = gPick; save();               // محاولة واحدة: تُعتمد لحظة الضغط على Run
@@ -346,7 +351,24 @@ function openChallenge(c) { return isCubes(c) ? renderCubes() : is3D(c) ? render
 const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); const ch = s => Math.max(0, Math.min(255, Math.round(((n >> s) & 255) * f))); return `rgb(${ch(16)},${ch(8)},${ch(0)})`; };
 const cubeIcon = hex => `<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4l17 9-17 9-17-9z" fill="${shade(hex, 1.25)}"/><path d="M5 13v18l17 9V22z" fill="${hex}"/><path d="M39 13v18l-17 9V22z" fill="${shade(hex, .72)}"/><path d="M22 4l17 9-17 9-17-9z M5 13v18l17 9 17-9V13" fill="none" stroke="#0002" stroke-width="1"/></svg>`;
 let cubesOk = null, cubeColor = null, cubeBusy = false;
-function cubeLevelNow(ch) { return ch.questions.find(q => !(q.id in S.answers)); }
+const skippedIn = ch => ch.questions.filter(q => !(q.id in S.answers) && S.skipped && S.skipped[q.id]);
+function cubeLevelNow(ch) { S.skipped = S.skipped || {}; return ch.questions.find(q => !(q.id in S.answers) && !S.skipped[q.id]); }
+// استئناف وقت اللعبة بعد العودة إليها (لا يُحتسب وقت الغياب على اللعبة نفسها)
+function resumeGame(id) { const g = S.games[id]; if (g && g.paused) { g.start += Date.now() - g.paused; delete g.paused; } }
+// تخطي اللعبة الآن: تبقى مفتوحة ومحفوظة للعودة إليها من البوابة
+function skipLater() {
+  const id = S.cubeLevel; S.skipped = S.skipped || {};
+  if (id) { S.skipped[id] = 1; if (S.games[id]) S.games[id].paused = Date.now(); }
+  if (mini) { mini.destroy(); mini = null; }
+  save(); SND.tap(); renderCubes();
+}
+// انتهت أسئلة التحدي وبقيت لعبة متخطّاة: لا وسام بعد، والبوابة تبقى مفتوحة
+function challengeLeft(ch) {
+  window.CubeGame && CubeGame.unmount(); S.cubeLevel = null;
+  const left = skippedIn(ch).map(q => `«${esc(q.title || 'اللعبة')}»`).join('، ');
+  dialog(`<h3>بقيت خطوة لإكمال «${esc(ch.title)}»</h3><p>أنجزتِ ما تبقّى من هذا التحدي، وما زالت ${left} بانتظاركِ. يمكنكِ العودة إليها من البوابة في أي وقت، ويُمنح الوسام عند إكمالها.</p><div class="row"><button class="btn" id="doLeft">العودة إلى البوابات</button></div>`);
+  $('#doLeft').addEventListener('click', () => { $('#dlgOv').classList.remove('on'); renderHub(); });
+}
 function renderTray() {
   if (!window.CubeGame) return;
   const inv = CubeGame.inventory();
@@ -372,12 +394,13 @@ function renderCubes() {
   if (!ch) return renderHub();
   const lv = cubeLevelNow(ch);
   if (mini) { mini.destroy(); mini = null; }
-  if (!lv) { window.CubeGame && CubeGame.unmount(); S.cubeLevel = null; return finishChallenge(ch); }
+  if (!lv) { if (skippedIn(ch).length) return challengeLeft(ch); window.CubeGame && CubeGame.unmount(); S.cubeLevel = null; return finishChallenge(ch); }
   const gpool = ch.questions.filter(q => q.type !== 'mcq'), i = Math.max(0, gpool.indexOf(lv)), n = gpool.length;   // عدّاد الألعاب فقط
   if (lv.type === 'mcq') { window.CubeGame && CubeGame.unmount(); S.cubeLevel = null; save(); return renderQuestion(); }
   if (lv.type && lv.type !== 'cubes') { window.CubeGame && CubeGame.unmount(); return renderMini(ch, lv, i, n); }
   S.cubeLevel = lv.id;
   if (!S.games[lv.id]) S.games[lv.id] = { start: Date.now(), checks: 0 };
+  resumeGame(lv.id);
   save();
   cubeColor = null; cubeBusy = false;
   $('#cChTitle').textContent = ch.title;
@@ -466,6 +489,7 @@ $('#cLink').addEventListener('click', () => {
 function endCubeLevel(result) {
   const id = S.cubeLevel, g = S.games[id];
   g.result = result; g.ms = Date.now() - g.start; g.end = Date.now();
+  if (S.skipped) delete S.skipped[id];
   S.answers[id] = result; delete S.drafts[id]; save();
   const ch = chById(S.current);
   const w = `${ch.questions.filter(q => q.id in S.answers).length / ch.questions.length * 100}%`;
@@ -509,6 +533,7 @@ const MINI_CHECK = { match: 'تحقق من المطابقة', order: 'تحقق �
 function renderMini(ch, lv, i, n) {
   S.cubeLevel = lv.id;
   if (!S.games[lv.id]) S.games[lv.id] = { start: Date.now(), checks: 0 };
+  resumeGame(lv.id);
   save();
   miniBusy = false;
   $('#pChTitle').textContent = ch.title;
@@ -523,7 +548,7 @@ function renderMini(ch, lv, i, n) {
   $('#pCheck').disabled = false; $('#pSkip').disabled = false;
   $('#s-play').classList.toggle('memfit', lv.type === 'memory');
   $('#s-play').classList.toggle('wsfit', lv.type === 'wordsearch' || lv.type === 'dragdrop');
-  $('#pSkip').textContent = lv.type === 'wordsearch' || lv.type === 'dragdrop' ? 'إنهاء التحدي' : 'تخطي';
+  $('#pSkip').textContent = lv.type === 'wordsearch' ? 'إنهاء التحدي' : 'تخطي الآن';
   show('play');
   if (!G) { $('#pStage').innerHTML = '<p class="mtitle">هذه اللعبة غير متاحة.</p>'; return; }
   const api = {
@@ -613,24 +638,19 @@ $('#pCheck').addEventListener('click', () => {
 $('#pSkip').addEventListener('click', () => {
   if (miniBusy) return;
   const cur = chById(S.current)?.questions.find(q => q.id === S.cubeLevel);
-  if (cur && cur.type === 'dragdrop' && mini) {
-    dialog(`<h3>إنهاء التحدي؟</h3><p>ستُحتسب الكلمات التي وضعتِها فقط (${mini.placed()} من ${cur.items.length})، دون مكافأة الوقت.</p><div class="row"><button class="btn" id="doEndDd">نعم، إنهاء</button><button class="btn ghost" data-close>متابعة</button></div>`);
-    $('#doEndDd').addEventListener('click', () => { $('#dlgOv').classList.remove('on'); mini.end(); });
-    return;
-  }
   if (cur && cur.type === 'wordsearch' && mini) {
     dialog(`<h3>إنهاء التحدي؟</h3><p>ستُحتسب الكلمات التي اكتشفتِها فقط (${mini.found()} من ${cur.items.length}).</p><div class="row"><button class="btn" id="doEndWs">نعم، إنهاء</button><button class="btn ghost" data-close>متابعة البحث</button></div>`);
     $('#doEndWs').addEventListener('click', () => { $('#dlgOv').classList.remove('on'); mini.end(); wsFinish(cur, mini.found(), cur.items.length, 'skip'); });
     return;
   }
-  dialog(`<h3>تخطي هذه اللعبة؟</h3><p>ستنتقلين إلى ما بعدها، ولن تُحتسب نقطة لهذه اللعبة.</p><div class="row"><button class="btn" id="doSkip2">نعم، تخطي</button><button class="btn ghost" data-close>متابعة المحاولة</button></div>`);
-  $('#doSkip2').addEventListener('click', () => { $('#dlgOv').classList.remove('on'); endCubeLevel('skipped'); SND.tap(); renderCubes(); });
+  dialog(`<h3>تخطي هذه اللعبة الآن؟</h3><p>ستنتقلين إلى ما بعدها، وتبقى اللعبة محفوظة ومفتوحة لتعودي إليها من بوابتها في أي وقت.<br>يُمنح وسام التحدي والشهادة بعد إكمال جميع الألعاب.</p><div class="row"><button class="btn" id="doSkip2">نعم، تخطي الآن</button><button class="btn ghost" data-close>متابعة اللعب</button></div>`);
+  $('#doSkip2').addEventListener('click', () => { $('#dlgOv').classList.remove('on'); skipLater(); });
 });
 $('#gemBtn').addEventListener('click', () => { $('#gemOv').classList.remove('on'); SND.tap(); renderCubes(); });
 $('#cSkip').addEventListener('click', () => {
   if (cubeBusy) return;
-  dialog(`<h3>تخطي هذه اللعبة؟</h3><p>ستنتقلين إلى ما بعدها، ولن تُحتسب نقطة لهذه اللعبة.</p><div class="row"><button class="btn" id="doSkip">نعم، تخطي</button><button class="btn ghost" data-close>متابعة المحاولة</button></div>`);
-  $('#doSkip').addEventListener('click', () => { $('#dlgOv').classList.remove('on'); endCubeLevel('skipped'); SND.tap(); renderCubes(); });
+  dialog(`<h3>تخطي هذه اللعبة الآن؟</h3><p>ستنتقلين إلى ما بعدها، وتبقى اللعبة محفوظة ومفتوحة لتعودي إليها من بوابتها في أي وقت.<br>يُمنح وسام التحدي والشهادة بعد إكمال جميع الألعاب.</p><div class="row"><button class="btn" id="doSkip">نعم، تخطي الآن</button><button class="btn ghost" data-close>متابعة اللعب</button></div>`);
+  $('#doSkip').addEventListener('click', () => { $('#dlgOv').classList.remove('on'); window.CubeGame && CubeGame.unmount(); skipLater(); });
 });
 
 /* ---------- تاج الجواهر الريادية ---------- */
