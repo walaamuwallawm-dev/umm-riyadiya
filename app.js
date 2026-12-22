@@ -580,7 +580,12 @@ async function miniWin(lv, note) {
 // نهاية البحث عن الكلمات: اكتشاف الكل، أو انتهاء الوقت، أو الإنهاء اليدوي — تُحتسب الكلمات المكتشفة
 // نهاية السحب والإفلات: تُحفظ النقاط والمحاولات والوقت، وتظهر النتيجة باختصار ثم رسالة «الريادة تبدأ من البيت»
 function ddFinish(lv, r) {
-  if (miniBusy) return; miniBusy = true;
+  if (miniBusy) return;
+  if (r.placed < r.total) {   // انتهى الوقت قبل إكمال الكلمات: تبقى الكلمات الصحيحة، وتُعاد المحاولة للباقي
+    miniBusy = true; SND.fail();
+    return setTimeout(() => retryGame(lv, `وضعتِ <b>${r.placed}</b> من ${r.total} كلمات، وتبقى محفوظة. لإكمال المسابقة والحصول على الشهادة أكملي الكلمات الباقية.`, false), 500);
+  }
+  miniBusy = true;
   $('#pCheck').disabled = true; $('#pSkip').disabled = true;
   const g = endCubeLevel(r.placed === r.total ? 'solved' : r.why === 'timeout' ? 'timeout' : 'skipped');
   Object.assign(g, { points: r.points, base: r.base, bonus: r.bonus, attempts: r.attempts, placed: r.placed, seconds: r.seconds });
@@ -617,13 +622,17 @@ async function playFinale() {
 function miniTimeout(lv, pairs, total) {
   if (miniBusy) return; miniBusy = true;
   $('#pCheck').disabled = true; $('#pSkip').disabled = true;
-  const g = endCubeLevel('timeout');
-  g.note = `الأزواج: ${pairs} من ${total}`; g.pairs = pairs; save();
   SND.fail();
-  setTimeout(() => {
-    dialog(`<h3 data-lock>انتهى الوقت</h3><p>طابقتِ <b>${pairs}</b> من ${total} أزواج من الجواهر الريادية.</p><div class="row"><button class="btn" id="doTimeout">متابعة</button></div>`);
-    $('#doTimeout').addEventListener('click', () => { $('#dlgOv').classList.remove('on'); SND.tap(); renderCubes(); });
-  }, 600);
+  setTimeout(() => retryGame(lv, `طابقتِ <b>${pairs}</b> من ${total} أزواج. لإكمال المسابقة والحصول على الشهادة يجب إنهاء اللعبة، فحاولي مرة أخرى.`, true), 600);
+}
+// انتهاء وقت لعبة دون إنهائها: لا تُغلق اللعبة، بل تُعاد المحاولة (ووقت المسابقة الكلي مستمر)
+function retryGame(lv, msg, fresh) {
+  const g = S.games[lv.id] || (S.games[lv.id] = {});
+  g.retries = (g.retries || 0) + 1; g.start = Date.now(); delete g.paused;
+  if (fresh) delete S.drafts[lv.id];
+  save();
+  dialog(`<h3 data-lock>انتهى الوقت</h3><p>${msg}</p><div class="row"><button class="btn" id="doRetry">حاولي مرة أخرى</button></div>`);
+  $('#doRetry').addEventListener('click', () => { $('#dlgOv').classList.remove('on'); SND.tap(); if (mini) { mini.destroy(); mini = null; } renderCubes(); });
 }
 $('#pCheck').addEventListener('click', () => {
   if (!mini || !mini.check || miniBusy) return;
@@ -893,10 +902,8 @@ function confetti() {
 }
 
 /* ---------- لوحة المعلمة ---------- */
-// المراكز حسب «الوقت المحسوب» = وقت المسابقة + دقيقة عن كل نقطة ناقصة، ثم العلامة، ثم المحاولات الخاطئة
-const PENALTY_SEC = 60;
-const rank = list => list.map(r => Object.assign({}, r, { rankSec: Math.round((+r.durationSec || 0) + PENALTY_SEC * Math.max(0, (+r.total || 0) - (+r.score || 0))) }))
-  .sort((a, b) => (a.rankSec - b.rankSec) || (b.score - a.score) || ((a.attempts || 0) - (b.attempts || 0)));
+// المراكز حسب وقت إنهاء المسابقة كاملة (الأسرع أولًا)؛ وعند التساوي: العلامة الأعلى ثم المحاولات الخاطئة الأقل
+const rank = list => list.slice().sort((a, b) => ((+a.durationSec || 0) - (+b.durationSec || 0)) || (b.score - a.score) || ((a.attempts || 0) - (b.attempts || 0)));
 let tTimer = null;
 $('#pinForm').addEventListener('submit', e => { e.preventDefault(); loadTeacher(true); });
 async function loadTeacher(first) {
@@ -916,17 +923,17 @@ async function loadTeacher(first) {
   }
   if (!list) list = localResults();
   list = rank(list);
-  const rows = list.map((r, i) => `<tr${i < 5 ? ' class="top5"' : ''}><td data-l="المركز">${i + 1}</td><td data-l="اسم الأم">${esc(r.motherName)}</td><td data-l="الطالب/ة">${esc(r.studentName)}</td><td data-l="الشعبة">${esc(r.section)}</td><td data-l="العلامة">${esc(r.score)} / ${esc(r.total)}</td><td data-l="الوقت"><bdi>${esc(r.durationText)}</bdi></td><td data-l="الوقت المحسوب"><b><bdi>${fmtTime(r.rankSec * 1000)}</bdi></b></td><td data-l="المحاولات">${esc(r.attempts ?? 0)}</td></tr>`).join('');
+  const rows = list.map((r, i) => `<tr${i < 5 ? ' class="top5"' : ''}><td data-l="المركز">${i + 1}</td><td data-l="اسم الأم">${esc(r.motherName)}</td><td data-l="الطالب/ة">${esc(r.studentName)}</td><td data-l="الشعبة">${esc(r.section)}</td><td data-l="العلامة">${esc(r.score)} / ${esc(r.total)}</td><td data-l="الوقت"><bdi>${esc(r.durationText)}</bdi></td><td data-l="المحاولات">${esc(r.attempts ?? 0)}</td></tr>`).join('');
   const medal = ['🥇', '🥈', '🥉', '⭐', '⭐'], place = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة'];
-  const top5 = list.slice(0, 5).map((r, i) => `<div class="t5 p${i + 1}"><span class="t5m">${medal[i]}</span><b class="t5n">${esc(r.motherName)}</b><small>${place[i]} • ${esc(r.studentName)} ${r.section ? '– ' + esc(r.section) : ''}</small><span class="t5s">⏱ <bdi>${fmtTime(r.rankSec * 1000)}</bdi></span><small>العلامة ${esc(r.score)} / ${esc(r.total)} • الوقت <bdi>${esc(r.durationText)}</bdi></small></div>`).join('');
+  const top5 = list.slice(0, 5).map((r, i) => `<div class="t5 p${i + 1}"><span class="t5m">${medal[i]}</span><b class="t5n">${esc(r.motherName)}</b><small>${place[i]} • ${esc(r.studentName)} ${r.section ? '– ' + esc(r.section) : ''}</small><span class="t5s">⏱ <bdi>${esc(r.durationText)}</bdi></span><small>العلامة ${esc(r.score)} / ${esc(r.total)}</small></div>`).join('');
   const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  $('#tOut').innerHTML = `<p class="tsrc">المصدر: ${src} — عدد المشاركات: ${list.length} — آخر تحديث <bdi>${now}</bdi> (يتحدّث تلقائيًا كل 30 ثانية)</p><p class="tsrc">المراكز حسب الوقت المحسوب = وقت المسابقة + دقيقة عن كل نقطة ناقصة.</p>
-    ${list.length ? `<h3 class="t5h">🏆 أفضل 5 أمهات</h3><div class="t5wrap">${top5}</div><h3 class="t5h">جميع المشاركات</h3><table class="tbl stack"><thead><tr><th>المركز</th><th>اسم الأم</th><th>الطالب/ة</th><th>الشعبة</th><th>العلامة</th><th>الوقت</th><th>الوقت المحسوب</th><th>المحاولات الخاطئة</th></tr></thead><tbody>${rows}</tbody></table>
+  $('#tOut').innerHTML = `<p class="tsrc">المصدر: ${src} — عدد المشاركات: ${list.length} — آخر تحديث <bdi>${now}</bdi> (يتحدّث تلقائيًا كل 30 ثانية)</p><p class="tsrc">المراكز حسب وقت إنهاء المسابقة كاملة (الأسرع أولًا). لا تظهر في النتائج إلا الأمهات اللواتي أنهين جميع التحديات.</p>
+    ${list.length ? `<h3 class="t5h">🏆 أفضل 5 أمهات</h3><div class="t5wrap">${top5}</div><h3 class="t5h">جميع المشاركات</h3><table class="tbl stack"><thead><tr><th>المركز</th><th>اسم الأم</th><th>الطالب/ة</th><th>الشعبة</th><th>العلامة</th><th>الوقت</th><th>المحاولات الخاطئة</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="actions"><button class="btn ghost" id="csvBtn">نسخ النتائج (CSV)</button></div>` : '<p class="tsrc">لا توجد مشاركات بعد.</p>'}`;
   const csvBtn = $('#csvBtn');
   if (csvBtn) csvBtn.addEventListener('click', async () => {
     const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const csv = ['المركز,اسم الأم,الطالب,الشعبة,العلامة,من,الوقت,الوقت المحسوب,المحاولات الخاطئة'].concat(list.map((r, i) => [i + 1, r.motherName, r.studentName, r.section, r.score, r.total, r.durationText, fmtTime(r.rankSec * 1000), r.attempts ?? 0].map(q).join(','))).join('\n');
+    const csv = ['المركز,اسم الأم,الطالب,الشعبة,العلامة,من,الوقت,المحاولات الخاطئة'].concat(list.map((r, i) => [i + 1, r.motherName, r.studentName, r.section, r.score, r.total, r.durationText, r.attempts ?? 0].map(q).join(','))).join('\n');
     try { await navigator.clipboard.writeText(csv); csvBtn.textContent = 'تم النسخ ✓'; } catch (err) { csvBtn.textContent = 'تعذّر النسخ'; }
   });
 }
