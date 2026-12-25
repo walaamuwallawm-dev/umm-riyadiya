@@ -425,6 +425,9 @@ body.ingame #timer{display:none!important}
 .cubefly{position:fixed;left:0;top:0;z-index:200;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;filter:drop-shadow(0 10px 14px #0007);transition:filter .15s}
 .cubefly svg{width:100%;height:100%}
 .cubefly.ok{filter:drop-shadow(0 0 12px #ffd978) drop-shadow(0 10px 14px #0007)}
+.vbox.build .outtip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);z-index:4;padding:10px 18px;border-radius:16px;background:#7a1f3dd9;color:#fff;font-weight:800;font-size:16px;white-space:nowrap;opacity:0;pointer-events:none;transition:.15s}
+.vbox.build.dropout{box-shadow:0 0 0 3px #e0607e,0 0 34px #e0607e88}
+.vbox.build.dropout .outtip{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .vbox.build.dropon{box-shadow:0 0 0 3px #ffd978,0 0 40px #ffd97888}
 .vbox.model canvas{touch-action:pan-y!important}
 /* الصينية داخل مساحة البناء على الجوال */
@@ -454,7 +457,7 @@ body.ingame #timer{display:none!important}
   <p class="cmission" id="cMission"></p>
   <div class="cviews">
     <div class="vbox model" id="cModel"><span class="vlabel">النموذج</span><span class="vhelp">اسحبي لتدوير النموذج</span></div>
-    <div class="vbox build" id="cBuild"><span class="vlabel">مساحة البناء</span><span class="vhelp" id="cBuildHelp">اسحبي المكعب وأفلتيه على الخانة • اسحبي الفراغ للتدوير</span></div>
+    <div class="vbox build" id="cBuild"><span class="vlabel">مساحة البناء</span><span class="vhelp" id="cBuildHelp">اسحبي المكعب إلى الخانة • لإرجاعه اسحبيه خارج اللوحة • اسحبي الفراغ للتدوير</span><span class="outtip">↩ أفلتيه هنا ليرجع إلى المكعبات المتاحة</span></div>
   </div>
   <div class="cpanel">
     <div>
@@ -946,15 +949,15 @@ body.ingame #timer{display:none!important}
 
 <canvas id="confetti"></canvas>
 
-<link rel="stylesheet" href="theme.css?v=20261222a">
+<link rel="stylesheet" href="theme.css?v=20261225a">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="config.js?v=20261222a"></script>
-<script src="questions.js?v=20261222a"></script>
-<script src="engine.js?v=20261222a"></script>
-<script src="game3d.js?v=20261222a"></script>
-<script src="cubes.js?v=20261222a"></script>
-<script src="games.js?v=20261222a"></script>
-<script src="finale.js?v=20261222a"></script>
-<script src="app.js?v=20261222a"></script>
+<script src="config.js?v=20261225a"></script>
+<script src="questions.js?v=20261225a"></script>
+<script src="engine.js?v=20261225a"></script>
+<script src="game3d.js?v=20261225a"></script>
+<script src="cubes.js?v=20261225a"></script>
+<script src="games.js?v=20261225a"></script>
+<script src="finale.js?v=20261225a"></script>
+<script src="app.js?v=20261225a"></script>
 </body>
 </html>

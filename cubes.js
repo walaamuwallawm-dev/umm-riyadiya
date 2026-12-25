@@ -209,7 +209,7 @@
       down = null; grab = null; drag = false;
     };
     c.addEventListener('pointerup', up);
-    c.addEventListener('pointercancel', () => { if (grab && drag) { held = null; ghost(null); syncBuild(); } down = null; grab = null; drag = false; });
+    c.addEventListener('pointercancel', () => { if (grab && drag) { held = null; ghost(null); outMark(v, false); syncBuild(); } down = null; grab = null; drag = false; });
     c.addEventListener('pointerleave', () => { if (!down) ghost(null); });
   }
   // هدف الإفلات لمكعب محمول
@@ -221,15 +221,27 @@
     if (!inGrid(tx, tz) || (tx === held.x && tz === held.z) || height(tx, tz) >= MAXH) return null;
     return { x: tx, z: tz };
   }
+  // إفلات المكعب خارج اللوحة (في الفراغ أو خارج مساحة البناء) = إرجاعه إلى الصينية
+  function isOut(v, e) {
+    const r = v.renderer.domElement.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return true;
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    if (under && under.closest && under.closest('.tray')) return true;   // فوق صينية المكعبات
+    return !pick(v, e);
+  }
+  function outMark(v, on) { const box = v.renderer.domElement.parentNode; box && box.classList.toggle('dropout', !!on); }
   function dragPreview(v, e) {
+    const out = isOut(v, e); outMark(v, out);
+    if (out) return ghost(null);
     const t = dropTarget(pick(v, e));
     if (!t) return ghost(null);
     const cc = build[key(held.x, held.z)]?.find(c => c.id === held.id)?.c;
     ghost({ x: t.x, z: t.z, y: height(t.x, t.z), c: cc });
   }
   function dropHeld(v, e) {
+    const out = isOut(v, e); outMark(v, false); ghost(null);
+    if (out) { remember(); removeCube(held.id); held = null; snd('remove'); changed(); return; }
     const t = dropTarget(pick(v, e));
-    ghost(null);
     if (!t) { held = null; syncBuild(); return; }
     remember();
     const cb = removeCube(held.id);
