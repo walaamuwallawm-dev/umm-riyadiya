@@ -200,7 +200,7 @@
           if (grab) { held = grab; syncBuild(); snd('pick'); }
         }
         if (drag && grab) dragPreview(v, e);
-        else if (drag && !v.interactive) setAngles(v, down.a - dx * .0095, down.e + dy * .006);
+        else if (drag) setAngles(v, down.a - dx * .0095, down.e + dy * .006);
       } else if (v.interactive && e.pointerType === 'mouse') hover(v, e);
     });
     const up = e => {
