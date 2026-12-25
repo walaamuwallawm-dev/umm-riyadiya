@@ -379,7 +379,7 @@ function renderTray() {
 }
 function setTool(t) {
   document.querySelectorAll('.tool[data-tool]').forEach(b => { b.classList.toggle('on', b.dataset.tool === t); b.setAttribute('aria-checked', b.dataset.tool === t); });
-  $('#cBuildHelp').textContent = t === 'add' ? 'اسحبي المكعب إلى الخانة • لإرجاعه اسحبيه خارج اللوحة • اسحبي الفراغ للتدوير' : t === 'move' ? 'اسحبي المكعب إلى مكانه الجديد، أو خارج اللوحة لإرجاعه • اسحبي الفراغ للتدوير' : 'اضغطي على المكعب لإزالته • اسحبي للتدوير';
+  $('#cBuildHelp').textContent = t === 'add' ? 'اسحبي المكعب إلى الخانة • لإرجاعه اسحبيه خارج اللوحة' : t === 'move' ? 'اسحبي المكعب إلى مكانه الجديد، أو خارج اللوحة لإرجاعه' : 'اضغطي على المكعب لإزالته';
 }
 // على الجوال: الصينية تظهر داخل مساحة البناء نفسها حتى يكون السحب قصيرًا وسهلًا
 const phoneMQ = matchMedia('(max-width:700px)');
@@ -423,7 +423,7 @@ function renderCubes() {
     if (!cubesOk) { $('#cHint').textContent = 'تعذّر تحميل المشهد ثلاثي الأبعاد على هذا الجهاز. تأكّدي من الاتصال بالإنترنت ثم حدّثي الصفحة.'; return; }
     if (!CubeGame.validate(lv)) console.error(`[مهندسة المكعبات] النموذج ${lv.id} فيه مكعب معلّق في الهواء`);
     CubeGame.load(lv, S.drafts[lv.id]);
-    CubeGame.setLinked($('#cLink').classList.contains('on'));
+    CubeGame.setLinked(true);
     renderTray();
   });
 }
@@ -481,6 +481,8 @@ $('#cClear').addEventListener('click', () => {
   $('#doClear').addEventListener('click', () => { $('#dlgOv').classList.remove('on'); CubeGame.clear(); });
 });
 $('#cReset').addEventListener('click', () => { window.CubeGame && CubeGame.resetView(); SND.tap(); });
+$('#cRotL').addEventListener('click', () => { window.CubeGame && CubeGame.rotate && CubeGame.rotate(-1); SND.tap(); });
+$('#cRotR').addEventListener('click', () => { window.CubeGame && CubeGame.rotate && CubeGame.rotate(1); SND.tap(); });
 $('#cLink').addEventListener('click', () => {
   const on = !$('#cLink').classList.contains('on');
   $('#cLink').classList.toggle('on', on); $('#cLink').setAttribute('aria-pressed', on);

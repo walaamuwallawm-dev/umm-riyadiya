@@ -21,7 +21,7 @@
 
   let level = null, N = 3, MAXH = 3, build = {}, model = {}, history = [], tool = 'add', color = null, held = null;
   let views = [], raf = 0, tweens = [], fx = [], uid = 0, linked = true, opts = {};
-  let az = -Math.PI / 4 + .35, el = .72;
+  let az = -Math.PI / 4 + .35, el = .98;
   let cubeGeo, mats = {};
 
   /* ---------- أدوات الحالة ---------- */
@@ -200,7 +200,7 @@
           if (grab) { held = grab; syncBuild(); snd('pick'); }
         }
         if (drag && grab) dragPreview(v, e);
-        else if (drag) setAngles(v, down.a - dx * .0095, down.e + dy * .006);
+        else if (drag && !v.interactive) setAngles(v, down.a - dx * .0095, down.e + dy * .006);
       } else if (v.interactive && e.pointerType === 'mouse') hover(v, e);
     });
     const up = e => {
@@ -401,8 +401,13 @@
     getTool: () => tool,
     undo() { if (!history.length) return false; const d = history.pop(); build = {}; Object.entries(d).forEach(([k, col]) => build[k] = col.map(c => ({ id: ++uid, c }))); held = null; changed(); return true; },
     clear() { if (!Object.values(build).some(c => c.length)) return; remember(); build = {}; held = null; changed(); },
-    resetView() { az = -Math.PI / 4 + .35; el = .72; views.forEach(v => { const a0 = v.az, e0 = v.el; tween(500, e => { v.az = a0 + (az - a0) * e; v.el = e0 + (el - e0) * e; placeCam(v); }); }); },
+    resetView() { az = -Math.PI / 4 + .35; el = .98; views.forEach(v => { const a0 = v.az, e0 = v.el; tween(500, e => { v.az = a0 + (az - a0) * e; v.el = e0 + (el - e0) * e; placeCam(v); }); }); },
     setLinked(b) { linked = b; if (b) views.forEach(v => { v.az = az; v.el = el; placeCam(v); }); },
-    isLinked: () => linked
+    isLinked: () => linked,
+    // تدوير اللوحتين معًا ربع دورة بزر (اختياري، لا حاجة له للبناء)
+    rotate(dir) {
+      const a0 = az, e0 = el, a1 = a0 + (dir || 1) * Math.PI / 2;
+      tween(420, k => { az = a0 + (a1 - a0) * k; el = e0; views.forEach(w => { w.az = az; w.el = el; placeCam(w); }); });
+    }
   };
 })();

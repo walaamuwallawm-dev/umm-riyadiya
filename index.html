@@ -425,6 +425,9 @@ body.ingame #timer{display:none!important}
 .cubefly{position:fixed;left:0;top:0;z-index:200;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;filter:drop-shadow(0 10px 14px #0007);transition:filter .15s}
 .cubefly svg{width:100%;height:100%}
 .cubefly.ok{filter:drop-shadow(0 0 12px #ffd978) drop-shadow(0 10px 14px #0007)}
+.vbox.build .rotbtns{position:absolute;top:10px;inset-inline-end:10px;z-index:4;display:flex;gap:6px}
+.rotb{width:40px;height:40px;border-radius:50%;border:2px solid #d6b061;background:#fffdf6;color:#4b2387;font-size:22px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 4px 10px #4b238733;touch-action:manipulation}
+.rotb:active{transform:scale(.92)}
 .vbox.build .outtip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);z-index:4;padding:10px 18px;border-radius:16px;background:#7a1f3dd9;color:#fff;font-weight:800;font-size:16px;white-space:nowrap;opacity:0;pointer-events:none;transition:.15s}
 .vbox.build.dropout{box-shadow:0 0 0 3px #e0607e,0 0 34px #e0607e88}
 .vbox.build.dropout .outtip{opacity:1;transform:translate(-50%,-50%) scale(1)}
@@ -456,8 +459,8 @@ body.ingame #timer{display:none!important}
   </div>
   <p class="cmission" id="cMission"></p>
   <div class="cviews">
-    <div class="vbox model" id="cModel"><span class="vlabel">النموذج</span><span class="vhelp">اسحبي لتدوير النموذج</span></div>
-    <div class="vbox build" id="cBuild"><span class="vlabel">مساحة البناء</span><span class="vhelp" id="cBuildHelp">اسحبي المكعب إلى الخانة • لإرجاعه اسحبيه خارج اللوحة • اسحبي الفراغ للتدوير</span><span class="outtip">↩ أفلتيه هنا ليرجع إلى المكعبات المتاحة</span></div>
+    <div class="vbox model" id="cModel"><span class="vlabel">النموذج</span><span class="vhelp">التدوير اختياري</span></div>
+    <div class="vbox build" id="cBuild"><span class="vlabel">مساحة البناء</span><span class="vhelp" id="cBuildHelp">اسحبي المكعب إلى الخانة • لإرجاعه اسحبيه خارج اللوحة</span><span class="outtip">↩ أفلتيه هنا ليرجع إلى المكعبات المتاحة</span><span class="rotbtns"><button type="button" class="rotb" id="cRotL" aria-label="تدوير لليسار" title="تدوير">↺</button><button type="button" class="rotb" id="cRotR" aria-label="تدوير لليمين" title="تدوير">↻</button></span></div>
   </div>
   <div class="cpanel">
     <div>
@@ -475,7 +478,7 @@ body.ingame #timer{display:none!important}
         <button class="tool sm" id="cUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>تراجع</button>
         <button class="tool sm" id="cClear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>مسح الكل</button>
         <button class="tool sm" id="cReset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/></svg>إعادة الزاوية</button>
-        <button class="tool sm on" id="cLink" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>تدوير متزامن</button>
+        <button class="tool sm on" id="cLink" aria-pressed="true" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>تدوير متزامن</button>
       </div>
     </div>
     <p class="chint" id="cHint" role="status" aria-live="polite"></p>
@@ -949,15 +952,15 @@ body.ingame #timer{display:none!important}
 
 <canvas id="confetti"></canvas>
 
-<link rel="stylesheet" href="theme.css?v=20261225b">
+<link rel="stylesheet" href="theme.css?v=20261225c">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="config.js?v=20261225b"></script>
-<script src="questions.js?v=20261225b"></script>
-<script src="engine.js?v=20261225b"></script>
-<script src="game3d.js?v=20261225b"></script>
-<script src="cubes.js?v=20261225b"></script>
-<script src="games.js?v=20261225b"></script>
-<script src="finale.js?v=20261225b"></script>
-<script src="app.js?v=20261225b"></script>
+<script src="config.js?v=20261225c"></script>
+<script src="questions.js?v=20261225c"></script>
+<script src="engine.js?v=20261225c"></script>
+<script src="game3d.js?v=20261225c"></script>
+<script src="cubes.js?v=20261225c"></script>
+<script src="games.js?v=20261225c"></script>
+<script src="finale.js?v=20261225c"></script>
+<script src="app.js?v=20261225c"></script>
 </body>
 </html>
