@@ -573,12 +573,20 @@
           if (e.clientY < lowEdge - 8) drag.out = true;
           if (drag.out && e.clientY > lowEdge - 50) scrollBy(0, 12);
           else if (e.clientY < (document.body.classList.contains('hascrown') ? 175 : 120)) scrollBy(0, -12);
-          drag.ghost.style.visibility = 'hidden';
-          const t = document.elementFromPoint(e.clientX, e.clientY); drag.ghost.style.visibility = '';
+          // نقطة الإفلات = مكان الكلمة نفسها (على الجوال الكلمة فوق الإصبع، فنفحص ما تحت الكلمة لا ما تحت الإصبع)
+          drag.hx = e.clientX; drag.hy = phone() ? e.clientY - gh / 2 - 22 : e.clientY;
+          const li = itemAt(drag.hx, drag.hy, drag.ghost);
           el.querySelectorAll('.ddit.over').forEach(x => x.classList.remove('over'));
-          const li = t && t.closest && t.closest('.ddit'); if (li && !li.classList.contains('done')) li.classList.add('over');
+          if (li && !li.classList.contains('done')) li.classList.add('over');
         }
       });
+      // الموقف الموجود تحت نقطة معيّنة (مع تجاهل الكلمة المسحوبة وشريط الكلمات)
+      const itemAt = (x, y, ghost) => {
+        if (ghost) ghost.style.visibility = 'hidden';
+        const t = document.elementFromPoint(x, y);
+        if (ghost) ghost.style.visibility = '';
+        return t && t.closest && !t.closest('.ddside') ? t.closest('.ddit') : null;
+      };
       const endDrag = e => {
         if (!drag) return; const d = drag; drag = null;
         el.querySelectorAll('.ddit.over').forEach(x => x.classList.remove('over'));
@@ -588,13 +596,13 @@
           if (!same) { picked = d.w; d.el.classList.add('sel'); el.querySelectorAll('.ddit:not(.done) .ddslot').forEach(x => x.classList.add('target')); api.sound('tap'); tip.textContent = `الآن اضغطي على الموقف المناسب لكلمة «${items[d.w].word}»`; tip.classList.add('on'); }
           return;
         }
-        d.ghost.style.visibility = 'hidden';
-        const t = e && document.elementFromPoint(e.clientX, e.clientY); d.ghost.remove();
-        const li = t && t.closest && t.closest('.ddit');
+        const li = d.hx != null ? itemAt(d.hx, d.hy, d.ghost) : null;
+        d.ghost.remove();
         if (li) tryDrop(d.w, +li.dataset.i);
       };
       bank.addEventListener('pointerup', endDrag);
-      bank.addEventListener('pointercancel', () => { if (drag) { drag.ghost && drag.ghost.remove(); drag.el.classList.remove('lift'); drag = null; } });
+      // إذا ألغى المتصفح اللمسة (يحدث أحيانًا على الجوال)، نُفلت الكلمة في آخر مكان كانت فوقه
+      bank.addEventListener('pointercancel', () => { if (drag) { if (drag.moved) endDrag(null); else { drag.el.classList.remove('lift'); drag = null; } } });
       el.querySelector('.ddlist').addEventListener('click', e => {
         const li = e.target.closest('.ddit'); if (!li || picked === null) return;
         const w = picked; clearPick(); tryDrop(w, +li.dataset.i);
