@@ -556,10 +556,14 @@
         e.preventDefault();
         const r = c.getBoundingClientRect();
         drag = { w: +c.dataset.w, x0: e.clientX, y0: e.clientY, moved: false, ghost: null, dx: e.clientX - r.left, dy: e.clientY - r.top, el: c, id: e.pointerId };
-        c.setPointerCapture(e.pointerId);
+        try { c.setPointerCapture(e.pointerId); } catch (err) {}
       });
-      bank.addEventListener('pointermove', e => {
-        if (!drag) return;
+      // على الجوال: نمنع المتصفح من اعتبار السحب تمريرًا للصفحة (وهو ما كان يُسقط الكلمة من الإصبع)
+      const stopTouch = e => { if (drag || e.target.closest('.ddw:not(.used)')) { if (e.cancelable) e.preventDefault(); } };
+      bank.addEventListener('touchstart', stopTouch, { passive: false });
+      document.addEventListener('touchmove', stopTouch, { passive: false });
+      const onMove = e => {
+        if (!drag || e.pointerId !== drag.id) return;
         if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) {
           drag.moved = true; clearPick();
           const g = drag.el.cloneNode(true); g.classList.add('ddghost'); g.style.width = drag.el.offsetWidth + 'px'; document.body.appendChild(g); drag.ghost = g; drag.el.classList.add('lift');
@@ -569,17 +573,21 @@
           const gw = drag.ghost.offsetWidth, gh = drag.ghost.offsetHeight;
           drag.ghost.style.transform = phone() ? `translate(${e.clientX - gw / 2}px, ${e.clientY - gh - 22}px) rotate(-3deg)` : `translate(${e.clientX - drag.dx}px, ${e.clientY - drag.dy}px) rotate(-3deg)`;
           // تمرير تلقائي عند الاقتراب من أعلى الشاشة أو من شريط الكلمات
+          // لا يبدأ التمرير إلا إذا أبقت الأم إصبعها قرب الحافة لحظة (حتى لا تتحرك المواقف تحت الكلمة فجأة)
           const lowEdge = phone() ? side.getBoundingClientRect().top : innerHeight - 110;
-          if (e.clientY < lowEdge - 8) drag.out = true;
-          if (drag.out && e.clientY > lowEdge - 50) scrollBy(0, 12);
-          else if (e.clientY < (document.body.classList.contains('hascrown') ? 175 : 120)) scrollBy(0, -12);
+          const topEdge = document.body.classList.contains('hascrown') ? 175 : 120;
+          if (e.clientY < lowEdge - 90) drag.out = true;
+          const zone = drag.out && e.clientY > lowEdge - 45 ? 1 : e.clientY < topEdge ? -1 : 0;
+          if (zone !== drag.zone) { drag.zone = zone; drag.zoneT = Date.now(); clearInterval(drag.auto); drag.auto = null; }
+          if (zone && !drag.auto) drag.auto = setInterval(() => { if (drag && drag.zone && Date.now() - drag.zoneT > 450) scrollBy(0, drag.zone * 10); }, 30);
           // نقطة الإفلات = مكان الكلمة نفسها (على الجوال الكلمة فوق الإصبع، فنفحص ما تحت الكلمة لا ما تحت الإصبع)
           drag.hx = e.clientX; drag.hy = phone() ? e.clientY - gh / 2 - 22 : e.clientY;
           const li = itemAt(drag.hx, drag.hy, drag.ghost);
           el.querySelectorAll('.ddit.over').forEach(x => x.classList.remove('over'));
           if (li && !li.classList.contains('done')) li.classList.add('over');
         }
-      });
+      };
+      addEventListener('pointermove', onMove);
       // الموقف الموجود تحت نقطة معيّنة (مع تجاهل الكلمة المسحوبة وشريط الكلمات)
       const itemAt = (x, y, ghost) => {
         if (ghost) ghost.style.visibility = 'hidden';
@@ -588,7 +596,7 @@
         return t && t.closest && !t.closest('.ddside') ? t.closest('.ddit') : null;
       };
       const endDrag = e => {
-        if (!drag) return; const d = drag; drag = null;
+        if (!drag || (e && e.pointerId !== drag.id)) return; const d = drag; drag = null; clearInterval(d.auto);
         el.querySelectorAll('.ddit.over').forEach(x => x.classList.remove('over'));
         d.el.classList.remove('lift');
         if (!d.moved) {   // ضغطة: اختيار الكلمة ثم الضغط على الخانة
@@ -600,9 +608,10 @@
         d.ghost.remove();
         if (li) tryDrop(d.w, +li.dataset.i);
       };
-      bank.addEventListener('pointerup', endDrag);
-      // إذا ألغى المتصفح اللمسة (يحدث أحيانًا على الجوال)، نُفلت الكلمة في آخر مكان كانت فوقه
-      bank.addEventListener('pointercancel', () => { if (drag) { if (drag.moved) endDrag(null); else { drag.el.classList.remove('lift'); drag = null; } } });
+      addEventListener('pointerup', endDrag);
+      // إذا ألغى المتصفح اللمسة رغم ذلك، نُفلت الكلمة في آخر مكان كانت فوقه
+      const onCancel = () => { if (drag) { clearInterval(drag.auto); if (drag.moved) endDrag(null); else { drag.el.classList.remove('lift'); drag = null; } } };
+      addEventListener('pointercancel', onCancel);
       el.querySelector('.ddlist').addEventListener('click', e => {
         const li = e.target.closest('.ddit'); if (!li || picked === null) return;
         const w = picked; clearPick(); tryDrop(w, +li.dataset.i);
@@ -627,7 +636,7 @@
         if (r <= 0 && !ended) finish('timeout');
       }, 250);
       if (placed.length === items.length) finish('all');
-      return { destroy() { alive = false; clearInterval(tm); ro && ro.disconnect(); removeEventListener('resize', fitPad); document.querySelectorAll('.ddghost').forEach(g => g.remove()); }, end: () => finish('skip'), placed: () => placed.length };
+      return { destroy() { alive = false; clearInterval(tm); ro && ro.disconnect(); removeEventListener('resize', fitPad); removeEventListener('pointermove', onMove); removeEventListener('pointerup', endDrag); removeEventListener('pointercancel', onCancel); document.removeEventListener('touchmove', stopTouch); document.querySelectorAll('.ddghost').forEach(g => g.remove()); }, end: () => finish('skip'), placed: () => placed.length };
     }
   };
 
