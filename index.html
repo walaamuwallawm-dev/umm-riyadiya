@@ -594,11 +594,11 @@ body.ingame #timer{display:none!important}
 .ddside{display:flex;flex-direction:column;gap:10px;position:sticky;top:90px}
 .ddbar{justify-content:flex-start;margin:0;flex-wrap:wrap}
 .ddbank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:14px;border-radius:20px;background:linear-gradient(160deg,#4b2387,#33195c);box-shadow:0 0 0 3px #d6b061,0 18px 36px #4b238740}
-.ddw{min-height:48px;padding:8px 18px;border-radius:999px;border:0;font-weight:700;font-size:17px;color:#2a1648;background:linear-gradient(180deg,#fff4cc,#e6c06a 60%,#b8862b);box-shadow:0 6px 0 #8a6622,0 10px 18px #0006,inset 0 1px 0 #fff;cursor:grab;touch-action:none;user-select:none;transition:transform .15s,opacity .25s,box-shadow .2s}
+.ddw{min-height:48px;padding:8px 18px;border-radius:999px;border:0;font-weight:700;font-size:17px;color:#2a1648;background:linear-gradient(180deg,#fff4cc,#e6c06a 60%,#b8862b);box-shadow:0 6px 0 #8a6622,0 10px 18px #0006,inset 0 1px 0 #fff;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .15s,opacity .25s,box-shadow .2s}
 .ddw:hover{transform:translateY(-2px)}
 .ddw.sel{box-shadow:0 0 0 3px #fff,0 0 20px #ffd978,0 6px 0 #8a6622;transform:translateY(-3px) scale(1.05)}
 .ddw.lift{opacity:.3}
-.ddw.used{visibility:hidden;width:0;padding:0;margin:0 -5px;min-height:0;overflow:hidden}
+.ddw.used{display:none}
 .ddw.back{animation:shk .4s}
 .ddghost{position:fixed;left:0;top:0;z-index:95;pointer-events:none;cursor:grabbing;box-shadow:0 0 0 3px #fff,0 0 26px #ffd978,0 18px 30px #0007!important}
 .ddlist{list-style:none;margin:0;padding:0;display:grid;gap:5px}
@@ -952,15 +952,15 @@ body.ingame #timer{display:none!important}
 
 <canvas id="confetti"></canvas>
 
-<link rel="stylesheet" href="theme.css?v=20261226a">
+<link rel="stylesheet" href="theme.css?v=20261226b">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="config.js?v=20261226a"></script>
-<script src="questions.js?v=20261226a"></script>
-<script src="engine.js?v=20261226a"></script>
-<script src="game3d.js?v=20261226a"></script>
-<script src="cubes.js?v=20261226a"></script>
-<script src="games.js?v=20261226a"></script>
-<script src="finale.js?v=20261226a"></script>
-<script src="app.js?v=20261226a"></script>
+<script src="config.js?v=20261226b"></script>
+<script src="questions.js?v=20261226b"></script>
+<script src="engine.js?v=20261226b"></script>
+<script src="game3d.js?v=20261226b"></script>
+<script src="cubes.js?v=20261226b"></script>
+<script src="games.js?v=20261226b"></script>
+<script src="finale.js?v=20261226b"></script>
+<script src="app.js?v=20261226b"></script>
 </body>
 </html>

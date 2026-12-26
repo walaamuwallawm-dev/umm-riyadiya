@@ -505,8 +505,8 @@
           <div class="mbar ddbar"><span class="mclock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b class="mleft">5:00</b></span>
             <span class="mpairs">المكتملة: <b class="ddn">0</b> من ${items.length}</span>
             <span class="mpairs">المحاولات الخاطئة: <b class="dda">0</b></span></div>
-          <p class="mtitle">اسحبي كل كلمة إلى الموقف المناسب لها، أو اضغطي الكلمة ثم الخانة</p>
-          <p class="ddtip">اضغطي على كلمة ثم على موقفها ⬆️ أو اسحبيها إليه</p>
+          <p class="mtitle">اضغطي على الكلمة، ثم اضغطي على الموقف المناسب لها</p>
+          <p class="ddtip">اضغطي على كلمة، ثم اضغطي على موقفها ⬆️</p>
           <div class="ddbank">${order.map(i => `<button class="ddw" data-w="${i}" style="--fc:${WS_COLORS[i % WS_COLORS.length]}">${esc(items[i].word)}</button>`).join('')}</div>
         </div>
         <ol class="ddlist">${items.map((it, i) => `<li class="ddit" data-i="${i}" style="--fc:${WS_COLORS[i % WS_COLORS.length]}">
@@ -524,7 +524,14 @@
       const paintCounts = () => { nEl.textContent = placed.length; aEl.textContent = attempts; };
       paintCounts();
       const tip = el.querySelector('.ddtip'), TIP = tip.textContent, side = el.querySelector('.ddside');
-      const clearPick = () => { picked = null; tip.textContent = TIP; tip.classList.remove('on'); bank.querySelectorAll('.ddw.sel').forEach(x => x.classList.remove('sel')); el.querySelectorAll('.ddslot.target').forEach(x => x.classList.remove('target')); };
+      const selectWord = w => {
+        picked = w; const c = chip(w); c && c.classList.add('sel');
+        el.querySelectorAll('.ddit:not(.done) .ddslot').forEach(x => x.classList.add('target'));
+        tip.textContent = `الآن اضغطي على الموقف المناسب لكلمة «${items[w].word}»`; tip.classList.add('on');
+        const mt = el.querySelector('.mtitle'); if (mt) mt.textContent = tip.textContent;
+      };
+      const MT = (el.querySelector('.mtitle') || {}).textContent;
+      const clearPick = () => { picked = null; tip.textContent = TIP; tip.classList.remove('on'); const mt = el.querySelector('.mtitle'); if (mt) mt.textContent = MT; bank.querySelectorAll('.ddw.sel').forEach(x => x.classList.remove('sel')); el.querySelectorAll('.ddslot.target').forEach(x => x.classList.remove('target')); };
       // على الجوال: الكلمات في شريط ثابت أسفل الشاشة، والمواقف تُمرَّر فوقه
       const phone = () => matchMedia('(max-width:700px)').matches;
       const fitPad = () => {
@@ -553,18 +560,16 @@
       /* ----- السحب بالماوس واللمس ----- */
       bank.addEventListener('pointerdown', e => {
         const c = e.target.closest('.ddw'); if (!c || c.classList.contains('used') || ended) return;
-        e.preventDefault();
         const r = c.getBoundingClientRect();
         drag = { w: +c.dataset.w, x0: e.clientX, y0: e.clientY, moved: false, ghost: null, dx: e.clientX - r.left, dy: e.clientY - r.top, el: c, id: e.pointerId };
         try { c.setPointerCapture(e.pointerId); } catch (err) {}
       });
       // على الجوال: نمنع المتصفح من اعتبار السحب تمريرًا للصفحة (وهو ما كان يُسقط الكلمة من الإصبع)
       const stopTouch = e => { if (drag || e.target.closest('.ddw:not(.used)')) { if (e.cancelable) e.preventDefault(); } };
-      bank.addEventListener('touchstart', stopTouch, { passive: false });
-      document.addEventListener('touchmove', stopTouch, { passive: false });
+
       const onMove = e => {
         if (!drag || e.pointerId !== drag.id) return;
-        if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) {
+        if (false) {   // السحب أُلغي: الاختيار بالضغط فقط
           drag.moved = true; clearPick();
           const g = drag.el.cloneNode(true); g.classList.add('ddghost'); g.style.width = drag.el.offsetWidth + 'px'; document.body.appendChild(g); drag.ghost = g; drag.el.classList.add('lift');
         }
@@ -601,7 +606,7 @@
         d.el.classList.remove('lift');
         if (!d.moved) {   // ضغطة: اختيار الكلمة ثم الضغط على الخانة
           const same = picked === d.w; clearPick();
-          if (!same) { picked = d.w; d.el.classList.add('sel'); el.querySelectorAll('.ddit:not(.done) .ddslot').forEach(x => x.classList.add('target')); api.sound('tap'); tip.textContent = `الآن اضغطي على الموقف المناسب لكلمة «${items[d.w].word}»`; tip.classList.add('on'); }
+          if (!same) { selectWord(d.w); api.sound('tap'); }
           return;
         }
         const li = d.hx != null ? itemAt(d.hx, d.hy, d.ghost) : null;
@@ -614,7 +619,8 @@
       addEventListener('pointercancel', onCancel);
       el.querySelector('.ddlist').addEventListener('click', e => {
         const li = e.target.closest('.ddit'); if (!li || picked === null) return;
-        const w = picked; clearPick(); tryDrop(w, +li.dataset.i);
+        const w = picked; clearPick();
+        if (!tryDrop(w, +li.dataset.i) && !ended) setTimeout(() => selectWord(w), 450);   // خطأ: تبقى الكلمة مختارة لتجربة موقف آخر
       });
 
       /* ----- الوقت والنقاط ----- */
